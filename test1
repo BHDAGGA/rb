@@ -3419,11 +3419,18 @@ ClassName~='ModuleScript'then ah(P,2)elseif R==H then ah(Q,2)end return F(R)end 
 for G,H in ai,x do r(F,H)end return F(E:GetChildren()[1])
 end
 
-    local fontState={name="Nunito",scale=1.15,weight="SemiBold",fonts={},order={}}
-    local weightPairs={Medium={"Medium","Bold"},SemiBold={"SemiBold","Bold"},Bold={"Bold","ExtraBold"}}
-    for _,pair in ipairs({{"Nunito","Nunito"},{"Fredoka","FredokaOne"},{"Josefin Sans","JosefinSans"},{"Gotham","GothamMedium"},{"Ubuntu","Ubuntu"},{"Builder Sans","BuilderSans"}}) do
-        local ok,f=pcall(function() return Font.fromEnum(Enum.Font[pair[2]]) end)
-        if ok and f then fontState.fonts[pair[1]]=f; table.insert(fontState.order,pair[1]) end
+    -- families with several real weights: Gotham, Builder Sans, Ubuntu. Nunito/Fredoka have a single weight.
+    local fontState={name="Gotham",scale=1.15,weight="Bold",fonts={},order={}}
+    local titleWeight={Regular="Bold",Medium="Bold",Bold="Bold",["Extra bold"]="Extra bold"}
+    for _,def in ipairs({
+        {"Gotham","GothamMedium",{Regular="Regular",Medium="Medium",Bold="Bold",["Extra bold"]="Heavy"}},
+        {"Builder Sans","BuilderSans",{Regular="Regular",Medium="Medium",Bold="Bold",["Extra bold"]="ExtraBold"}},
+        {"Ubuntu","Ubuntu",{Regular="Regular",Medium="Medium",Bold="Bold",["Extra bold"]="Bold"}},
+        {"Fredoka","FredokaOne",nil},
+        {"Nunito","Nunito",nil},
+    }) do
+        local ok,f=pcall(function() return Font.fromEnum(Enum.Font[def[2]]) end)
+        if ok and f then fontState.fonts[def[1]]={font=f,weights=def[3]}; table.insert(fontState.order,def[1]) end
     end
     local function rayTheme(c)
         local t={
@@ -3441,11 +3448,16 @@ end
             ElementTransparency=0.45, ElementStrokeTransparency=0.8, ElementStrokeHoverTransparency=0.3,
             ElementCornerRadius=UDim.new(0,14),
         }
-        local baseFont=fontState.fonts[fontState.name] or fontState.fonts.Nunito
-        if baseFont then
-            local w=weightPairs[fontState.weight] or weightPairs.SemiBold
-            t.Font=Font.new(baseFont.Family,Enum.FontWeight[w[1]])
-            t.TitleFont=Font.new(baseFont.Family,Enum.FontWeight[w[2]])
+        local entry=fontState.fonts[fontState.name] or fontState.fonts.Gotham or fontState.fonts.Nunito
+        if entry then
+            if entry.weights then
+                local body=entry.weights[fontState.weight] or entry.weights.Bold
+                local head=entry.weights[titleWeight[fontState.weight] or "Bold"] or body
+                t.Font=Font.new(entry.font.Family,Enum.FontWeight[body])
+                t.TitleFont=Font.new(entry.font.Family,Enum.FontWeight[head])
+            else
+                t.Font=entry.font; t.TitleFont=entry.font
+            end
         end
         return t
     end
@@ -3469,11 +3481,11 @@ end
         if g then for _,d in ipairs(g:GetDescendants()) do pcall(scaleText,d) end end
     end
     function Window.SetFont(name)
-        fontState.name=fontState.fonts[name] and name or "Nunito"
+        fontState.name=fontState.fonts[name] and name or "Gotham"
         if prefs.basePalette then Window.ModifyTheme(prefs.basePalette) end
     end
     function Window.SetWeight(name)
-        fontState.weight=weightPairs[name] and name or "SemiBold"
+        fontState.weight=titleWeight[name] and name or "Bold"
         if prefs.basePalette then Window.ModifyTheme(prefs.basePalette) end
     end
     Window.FontNames=fontState.order
@@ -4380,8 +4392,8 @@ local TSet = newTab("Settings", "settings-2")
 
 TSet:CreateSection("Appearance")
 TSet:CreateDropdown({Name="UI colour", Options={"Frost","Pink","Lavender","Cloud","Midnight","Graphite","Blue","Green","Red","DarkGreen","DarkRed","Cyan","Gold"}, CurrentOption={"Frost"}, MultipleOptions=false, Flag="Theme", Callback=function(o) Window.ModifyTheme(pawifyTheme(o[1] or "Frost")) end})
-TSet:CreateDropdown({Name="UI font", Options=Window.FontNames, CurrentOption={"Nunito"}, MultipleOptions=false, Flag="UIFont", Callback=function(o) Window.SetFont(o[1] or "Nunito") end})
-TSet:CreateDropdown({Name="Text weight", Options={"Medium","SemiBold","Bold"}, CurrentOption={"SemiBold"}, MultipleOptions=false, Flag="UITextWeight", Callback=function(o) Window.SetWeight(o[1] or "SemiBold") end})
+TSet:CreateDropdown({Name="UI font", Options=Window.FontNames, CurrentOption={"Gotham"}, MultipleOptions=false, Flag="UIFont", Callback=function(o) Window.SetFont(o[1] or "Gotham") end})
+TSet:CreateDropdown({Name="Text weight", Options={"Regular","Medium","Bold","Extra bold"}, CurrentOption={"Bold"}, MultipleOptions=false, Flag="UITextWeight", Callback=function(o) Window.SetWeight(o[1] or "Bold") end})
 TSet:CreateDropdown({Name="Text size", Options={"Normal","Large","Extra large"}, CurrentOption={"Large"}, MultipleOptions=false, Flag="UITextSize", Callback=function(o) Window.SetTextScale(({Normal=1,Large=1.15,["Extra large"]=1.3})[o[1] or "Large"] or 1.15) end})
 
 TSet:CreateSection("Other")
