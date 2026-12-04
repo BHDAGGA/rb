@@ -29,6 +29,7 @@ local gui = Instance.new("ScreenGui")
 gui.Name = "FrostPetFarmPreview"
 gui.ResetOnSpawn = false
 gui.IgnoreGuiInset = true
+gui.DisplayOrder = 50
 gui.Parent = playerGui
 
 local function make(class, props, parent)
@@ -115,7 +116,9 @@ local navButtons = {}
 local navItems = {
     {"▦", "Dashboard"}, {"◉", "Farm"}, {"♧", "Pets"},
     {"🛒", "Shop"}, {"✿", "Rewards"}, {"▣", "Event"},
-    {"⇄", "Transfer"}, {"⚙", "Settings"},
+    {"⇄", "Transfer"}, {"⌖", "Teleport"}, {"☷", "Discord"},
+    {"▤", "Tools"}, {"▣", "Configs"}, {"⚙", "Settings"},
+    {"?", "Support"}, {"★", "Favorites"},
 }
 
 local content = make("Frame", {
@@ -248,7 +251,7 @@ local function makePage(name)
     }, pages)
     local grid = make("UIGridLayout", {
         CellPadding = UDim2.fromOffset(14, 14),
-        CellSize = UDim2.new(0.5, -8, 0, 250),
+        CellSize = UDim2.new(0.5, -8, 0, 330),
         SortOrder = Enum.SortOrder.LayoutOrder,
     }, page)
     grid:GetPropertyChangedSignal("AbsoluteContentSize"):Connect(function()
@@ -396,13 +399,13 @@ end
 
 -- GENERAL page
 local general = makePage("General")
-local farmCard = makeCard(general, "◉   Farm", 1, 290)
+local farmCard = makeCard(general, "◉   Farm", 1, 330)
 makeToggle(farmCard, "Auto Farm", "Automatically complete tasks and farm bucks.", 64, false)
 makeToggle(farmCard, "Baby Farm", "Take care of your baby automatically.", 126, false)
 makeToggle(farmCard, "Pet Farm", "Automatically care for your pets.", 188, false)
 makeToggle(farmCard, "Hatch Eggs", "Automatically hatch eligible eggs.", 250, false)
 
-local settingsCard = makeCard(general, "⚙   Settings", 2, 290)
+local settingsCard = makeCard(general, "⚙   Settings", 2, 330)
 makeSlider(settingsCard, "Task Delay", 72, 35, "s")
 makeToggle(settingsCard, "Smoothing", "Smooth actions for more natural behavior.", 150, false)
 makeSlider(settingsCard, "Smoothing Speed", 218, 35, "%")
@@ -458,7 +461,9 @@ for i, item in ipairs(navItems) do
         local map = {
             Dashboard = "General", Farm = "Farm", Pets = "Pets",
             Shop = "Other", Rewards = "Other", Event = "Other",
-            Transfer = "Other", Settings = "Other",
+            Transfer = "Other", Teleport = "Other", Discord = "Other",
+            Tools = "Other", Configs = "Other", Settings = "Other",
+            Support = "Other", Favorites = "Pets",
         }
         local target = map[item[2]] or "General"
         currentTab = target
@@ -481,10 +486,18 @@ end
 tabButtons.General.BackgroundColor3 = C.redDark
 tabButtons.General.TextColor3 = C.text
 
-local profile = label(sidebar, "●", 20, C.red)
+local profile = label(sidebar, string.upper(string.sub(player.Name, 1, 1)), 16, C.text, Enum.Font.GothamBold)
 profile.AnchorPoint = Vector2.new(0.5, 1)
 profile.Position = UDim2.new(0.5, 0, 1, -12)
 profile.Size = UDim2.fromOffset(34, 30)
+profile.BackgroundColor3 = C.panel2
+profile.BackgroundTransparency = 0
 profile.TextXAlignment = Enum.TextXAlignment.Center
+corner(profile, 17)
 
-print("[Frost Pet Farm] GUI preview loaded. UI-only build; automation is not connected.")
+print("[Frost Pet Farm] GUI preview loaded. UI-only build; original game automation callbacks are not connected.")
+-- Integration map for the original source:
+-- Dashboard, Farm, Pets, Shop, Rewards, Event, Transfer, Teleport,
+-- Discord, Tools, Configs, Settings, Support, Favorites.
+-- Connect each control's state/callback to the corresponding existing C/UI handler
+-- only after reviewing that handler and its side effects.
