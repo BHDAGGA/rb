@@ -1,6 +1,6 @@
--- Frost Pet Farm — GUI prototype (visual test build)
--- UI-only prototype. It does not connect to game remotes or run farming automation.
--- Place as a LocalScript in StarterPlayerScripts or StarterGui to preview the layout.
+-- Frost Pet Farm | Reference-matched GUI preview
+-- UI prototype for Roblox Studio. Visual layer only: game automation callbacks are not connected.
+-- Put this LocalScript in StarterPlayer > StarterPlayerScripts and press Play.
 
 local Players = game:GetService("Players")
 local TweenService = game:GetService("TweenService")
@@ -12,349 +12,418 @@ local playerGui = player:WaitForChild("PlayerGui")
 local old = playerGui:FindFirstChild("FrostPetFarmPreview")
 if old then old:Destroy() end
 
-local C = {
-    bg = Color3.fromRGB(13, 12, 14),
-    panel = Color3.fromRGB(23, 19, 21),
-    panel2 = Color3.fromRGB(29, 22, 25),
-    sidebar = Color3.fromRGB(31, 16, 19),
-    border = Color3.fromRGB(57, 35, 40),
-    red = Color3.fromRGB(231, 43, 62),
-    redDark = Color3.fromRGB(117, 24, 38),
-    text = Color3.fromRGB(244, 240, 241),
+local Theme = {
+    bg = Color3.fromRGB(13, 11, 12),
+    rail = Color3.fromRGB(28, 12, 16),
+    surface = Color3.fromRGB(23, 18, 19),
+    surfaceHover = Color3.fromRGB(34, 22, 25),
+    surfaceActive = Color3.fromRGB(57, 17, 26),
+    stroke = Color3.fromRGB(58, 34, 39),
+    strokeSoft = Color3.fromRGB(43, 29, 32),
+    red = Color3.fromRGB(239, 42, 67),
+    red2 = Color3.fromRGB(190, 27, 49),
+    white = Color3.fromRGB(246, 242, 243),
+    text = Color3.fromRGB(224, 216, 218),
     muted = Color3.fromRGB(151, 139, 143),
-    off = Color3.fromRGB(65, 61, 64),
+    dim = Color3.fromRGB(93, 82, 86),
+    track = Color3.fromRGB(67, 61, 64),
+    knob = Color3.fromRGB(190, 184, 187),
 }
 
-local gui = Instance.new("ScreenGui")
-gui.Name = "FrostPetFarmPreview"
-gui.ResetOnSpawn = false
-gui.IgnoreGuiInset = true
-gui.DisplayOrder = 50
-gui.Parent = playerGui
-
-local function make(class, props, parent)
-    local obj = Instance.new(class)
+local function make(className, props, parent)
+    local obj = Instance.new(className)
     for k, v in pairs(props or {}) do obj[k] = v end
     obj.Parent = parent
     return obj
 end
 
-local function corner(parent, radius)
-    make("UICorner", {CornerRadius = UDim.new(0, radius or 12)}, parent)
+local function round(obj, radius)
+    make("UICorner", {CornerRadius = UDim.new(0, radius)}, obj)
 end
 
-local function stroke(parent, color, transparency)
+local function outline(obj, color, transparency, thickness)
     make("UIStroke", {
-        Color = color or C.border,
+        Color = color or Theme.stroke,
         Transparency = transparency or 0,
-        Thickness = 1,
-    }, parent)
+        Thickness = thickness or 1,
+        ApplyStrokeMode = Enum.ApplyStrokeMode.Border,
+    }, obj)
 end
 
-local function label(parent, text, size, color, font)
+local function tween(obj, duration, props, style)
+    local t = TweenService:Create(obj, TweenInfo.new(duration or 0.16, style or Enum.EasingStyle.Quart, Enum.EasingDirection.Out), props)
+    t:Play()
+    return t
+end
+
+local function text(parent, value, size, color, weight)
     return make("TextLabel", {
         BackgroundTransparency = 1,
-        Text = text,
-        TextColor3 = color or C.text,
+        Text = value,
+        TextColor3 = color or Theme.text,
         TextSize = size or 14,
-        Font = font or Enum.Font.Gotham,
+        Font = weight or Enum.Font.Gotham,
         TextXAlignment = Enum.TextXAlignment.Left,
         TextYAlignment = Enum.TextYAlignment.Center,
-        TextWrapped = true,
+        TextWrapped = false,
+        BorderSizePixel = 0,
     }, parent)
 end
 
+local gui = make("ScreenGui", {
+    Name = "FrostPetFarmPreview",
+    ResetOnSpawn = false,
+    IgnoreGuiInset = true,
+    DisplayOrder = 100,
+    ZIndexBehavior = Enum.ZIndexBehavior.Sibling,
+}, playerGui)
+
 local main = make("Frame", {
-    Name = "Main",
+    Name = "FrostWindow",
     AnchorPoint = Vector2.new(0.5, 0.5),
     Position = UDim2.fromScale(0.5, 0.5),
     Size = UDim2.new(0.88, 0, 0.82, 0),
-    BackgroundColor3 = C.bg,
+    BackgroundColor3 = Theme.bg,
     BorderSizePixel = 0,
+    ClipsDescendants = true,
 }, gui)
-corner(main, 18)
-stroke(main, C.redDark, 0.1)
+round(main, 22)
+outline(main, Theme.stroke, 0.05, 1.2)
+make("UISizeConstraint", {MinSize = Vector2.new(760, 500), MaxSize = Vector2.new(1500, 900)}, main)
 
-local sizeConstraint = make("UISizeConstraint", {
-    MinSize = Vector2.new(650, 430),
-    MaxSize = Vector2.new(1180, 760),
-}, main)
-
-local sidebar = make("Frame", {
-    Name = "Sidebar",
-    Size = UDim2.new(0, 82, 1, 0),
-    BackgroundColor3 = C.sidebar,
+local rail = make("Frame", {
+    Name = "NavigationRail",
+    Size = UDim2.new(0, 116, 1, 0),
+    BackgroundColor3 = Theme.rail,
     BorderSizePixel = 0,
 }, main)
-corner(sidebar, 18)
-
--- Square cover hides the sidebar's right-side rounded corner.
+-- Square off the right edge of the rail while preserving the outer left corners.
 make("Frame", {
     Position = UDim2.new(1, -18, 0, 0),
     Size = UDim2.new(0, 18, 1, 0),
-    BackgroundColor3 = C.sidebar,
+    BackgroundColor3 = Theme.rail,
     BorderSizePixel = 0,
-}, sidebar)
+}, rail)
 
-local brand = label(sidebar, "F", 30, C.red, Enum.Font.GothamBlack)
-brand.Size = UDim2.new(1, 0, 0, 58)
-brand.Position = UDim2.fromOffset(0, 8)
+local brand = text(rail, "A", 44, Theme.red, Enum.Font.GothamBlack)
+brand.Size = UDim2.new(1, 0, 0, 78)
+brand.Position = UDim2.fromOffset(0, 2)
 brand.TextXAlignment = Enum.TextXAlignment.Center
+brand.TextYAlignment = Enum.TextYAlignment.Center
 
-local navHolder = make("Frame", {
+local activeMarker = make("Frame", {
+    BackgroundColor3 = Theme.red,
+    Position = UDim2.fromOffset(0, 164),
+    Size = UDim2.new(0, 5, 0, 76),
+    BorderSizePixel = 0,
+}, rail)
+round(activeMarker, 5)
+
+local railItems = {
+    {"▦", "Dashboard"}, {"◎", "Farm"}, {"♧", "Pets"},
+    {"🛒", "Shop"}, {"♙", "Rewards"}, {"▣", "Event"},
+    {"⇄", "Transfer"}, {"⚙", "Settings"},
+}
+local railButtons = {}
+local railHolder = make("Frame", {
     BackgroundTransparency = 1,
-    Position = UDim2.fromOffset(0, 82),
-    Size = UDim2.new(1, 0, 1, -100),
-}, sidebar)
+    Position = UDim2.fromOffset(17, 110),
+    Size = UDim2.new(1, -34, 1, -180),
+}, rail)
 make("UIListLayout", {
     Padding = UDim.new(0, 9),
     HorizontalAlignment = Enum.HorizontalAlignment.Center,
     SortOrder = Enum.SortOrder.LayoutOrder,
-}, navHolder)
+}, railHolder)
 
-local navButtons = {}
-local navItems = {
-    {"▦", "Dashboard"}, {"◉", "Farm"}, {"♧", "Pets"},
-    {"🛒", "Shop"}, {"✿", "Rewards"}, {"▣", "Event"},
-    {"⇄", "Transfer"}, {"⌖", "Teleport"}, {"☷", "Discord"},
-    {"▤", "Tools"}, {"▣", "Configs"}, {"⚙", "Settings"},
-    {"?", "Support"}, {"★", "Favorites"},
-}
-
-local content = make("Frame", {
-    Name = "Content",
+local body = make("Frame", {
+    Name = "Body",
     BackgroundTransparency = 1,
-    Position = UDim2.new(0, 82, 0, 0),
-    Size = UDim2.new(1, -82, 1, 0),
+    Position = UDim2.new(0, 116, 0, 0),
+    Size = UDim2.new(1, -116, 1, 0),
 }, main)
 
-local top = make("Frame", {
+local header = make("Frame", {
     BackgroundTransparency = 1,
-    Size = UDim2.new(1, 0, 0, 70),
-}, content)
-
-local title = label(top, "Frost Pet Farm", 23, C.text, Enum.Font.GothamSemibold)
-title.Position = UDim2.fromOffset(28, 0)
-title.Size = UDim2.new(0.6, 0, 1, 0)
-
-local close = make("TextButton", {
-    Text = "×",
-    TextSize = 30,
-    Font = Enum.Font.Gotham,
-    TextColor3 = C.muted,
-    BackgroundTransparency = 1,
-    Size = UDim2.fromOffset(48, 48),
-    Position = UDim2.new(1, -58, 0, 10),
-}, top)
-close.MouseButton1Click:Connect(function() gui:Destroy() end)
+    Size = UDim2.new(1, 0, 0, 78),
+}, body)
+local heading = text(header, "Frost Pet Farm", 26, Theme.white, Enum.Font.GothamBold)
+heading.Position = UDim2.fromOffset(36, 0)
+heading.Size = UDim2.new(0.65, 0, 1, 0)
 
 local minimize = make("TextButton", {
-    Text = "—",
-    TextSize = 23,
-    Font = Enum.Font.Gotham,
-    TextColor3 = C.muted,
-    BackgroundTransparency = 1,
-    Size = UDim2.fromOffset(42, 48),
-    Position = UDim2.new(1, -105, 0, 10),
-}, top)
-local minimized = false
-minimize.MouseButton1Click:Connect(function()
-    minimized = not minimized
-    TweenService:Create(main, TweenInfo.new(0.2), {
-        Size = minimized and UDim2.new(0.88, 0, 0, 70) or UDim2.new(0.88, 0, 0.82, 0)
-    }):Play()
+    Text = "—", TextSize = 25, Font = Enum.Font.Gotham,
+    TextColor3 = Theme.muted, BackgroundTransparency = 1,
+    Size = UDim2.fromOffset(46, 48), Position = UDim2.new(1, -145, 0, 14),
+    AutoButtonColor = false,
+}, header)
+local maximize = make("TextButton", {
+    Text = "□", TextSize = 22, Font = Enum.Font.Gotham,
+    TextColor3 = Theme.muted, BackgroundTransparency = 1,
+    Size = UDim2.fromOffset(46, 48), Position = UDim2.new(1, -98, 0, 14),
+    AutoButtonColor = false,
+}, header)
+local close = make("TextButton", {
+    Text = "×", TextSize = 30, Font = Enum.Font.Gotham,
+    TextColor3 = Theme.muted, BackgroundTransparency = 1,
+    Size = UDim2.fromOffset(46, 48), Position = UDim2.new(1, -52, 0, 14),
+    AutoButtonColor = false,
+}, header)
+
+for _, button in ipairs({minimize, maximize, close}) do
+    button.MouseEnter:Connect(function() tween(button, 0.12, {TextColor3 = Theme.white}) end)
+    button.MouseLeave:Connect(function() tween(button, 0.12, {TextColor3 = Theme.muted}) end)
+end
+close.MouseButton1Click:Connect(function()
+    tween(main, 0.18, {Size = UDim2.new(0.88, 0, 0, 0), BackgroundTransparency = 1})
+    task.delay(0.2, function() if gui.Parent then gui:Destroy() end end)
 end)
 
--- Drag window from title bar.
+local normalSize = main.Size
+local isMinimized, isMaximized = false, false
+minimize.MouseButton1Click:Connect(function()
+    isMinimized = not isMinimized
+    if isMinimized then
+        tween(main, 0.2, {Size = UDim2.new(0.88, 0, 0, 78)})
+    else
+        tween(main, 0.2, {Size = isMaximized and UDim2.fromScale(0.96, 0.94) or normalSize})
+    end
+end)
+maximize.MouseButton1Click:Connect(function()
+    isMaximized = not isMaximized
+    isMinimized = false
+    tween(main, 0.22, {
+        Size = isMaximized and UDim2.fromScale(0.96, 0.94) or normalSize,
+        Position = UDim2.fromScale(0.5, 0.5),
+    })
+end)
+
+-- Dragging from title area.
 do
-    local dragging, dragStart, startPos
-    top.InputBegan:Connect(function(input)
+    local dragging, dragInput, dragStart, startPosition
+    header.InputBegan:Connect(function(input)
         if input.UserInputType == Enum.UserInputType.MouseButton1 then
             dragging = true
             dragStart = input.Position
-            startPos = main.Position
+            startPosition = main.Position
+            input.Changed:Connect(function()
+                if input.UserInputState == Enum.UserInputState.End then dragging = false end
+            end)
         end
+    end)
+    header.InputChanged:Connect(function(input)
+        if input.UserInputType == Enum.UserInputType.MouseMovement then dragInput = input end
     end)
     UserInputService.InputChanged:Connect(function(input)
-        if dragging and input.UserInputType == Enum.UserInputType.MouseMovement then
+        if dragging and input == dragInput then
             local delta = input.Position - dragStart
-            main.Position = UDim2.new(startPos.X.Scale, startPos.X.Offset + delta.X,
-                startPos.Y.Scale, startPos.Y.Offset + delta.Y)
+            main.Position = UDim2.new(startPosition.X.Scale, startPosition.X.Offset + delta.X,
+                startPosition.Y.Scale, startPosition.Y.Offset + delta.Y)
         end
-    end)
-    UserInputService.InputEnded:Connect(function(input)
-        if input.UserInputType == Enum.UserInputType.MouseButton1 then dragging = false end
     end)
 end
 
-local tabs = make("Frame", {
+local tabBar = make("Frame", {
     BackgroundTransparency = 1,
-    Position = UDim2.fromOffset(22, 70),
-    Size = UDim2.new(1, -44, 0, 58),
-}, content)
-local tabLayout = make("UIListLayout", {
+    Position = UDim2.fromOffset(36, 78),
+    Size = UDim2.new(1, -72, 0, 68),
+}, body)
+make("UIListLayout", {
     FillDirection = Enum.FillDirection.Horizontal,
-    Padding = UDim.new(0, 10),
+    Padding = UDim.new(0, 12),
     SortOrder = Enum.SortOrder.LayoutOrder,
-}, tabs)
+}, tabBar)
 
-local pages = make("Frame", {
+local pageHost = make("Frame", {
     BackgroundTransparency = 1,
-    Position = UDim2.fromOffset(22, 136),
-    Size = UDim2.new(1, -44, 1, -154),
-}, content)
+    Position = UDim2.fromOffset(28, 154),
+    Size = UDim2.new(1, -56, 1, -174),
+}, body)
 
-local currentTab = "General"
-local tabButtons = {}
-local pageFrames = {}
+local tabSpecs = {
+    {name = "General", icon = "⌂"},
+    {name = "Farm", icon = "♣"},
+    {name = "Pets", icon = "♧"},
+    {name = "Other", icon = "•••"},
+}
+local tabs, pages = {}, {}
+local selectedTab = "General"
 
-local function makeTab(name, order)
-    local b = make("TextButton", {
-        Name = name,
-        LayoutOrder = order,
-        Size = UDim2.fromOffset(132, 44),
-        BackgroundColor3 = C.panel,
-        Text = name,
-        TextColor3 = C.muted,
-        TextSize = 14,
+local function selectTab(name)
+    selectedTab = name
+    for tabName, button in pairs(tabs) do
+        local active = tabName == name
+        tween(button, 0.15, {
+            BackgroundColor3 = active and Theme.surfaceActive or Theme.surface,
+            TextColor3 = active and Theme.white or Theme.muted,
+        })
+        local s = button:FindFirstChildOfClass("UIStroke")
+        if s then tween(s, 0.15, {Transparency = active and 0.1 or 1, Color = Theme.red}) end
+    end
+    for pageName, page in pairs(pages) do page.Visible = pageName == name end
+end
+
+for i, spec in ipairs(tabSpecs) do
+    local button = make("TextButton", {
+        Name = spec.name,
+        LayoutOrder = i,
+        Size = UDim2.fromOffset(190, 58),
+        BackgroundColor3 = Theme.surface,
+        Text = spec.icon .. "   " .. spec.name,
+        TextColor3 = Theme.muted,
+        TextSize = 16,
         Font = Enum.Font.GothamMedium,
         AutoButtonColor = false,
-    }, tabs)
-    corner(b, 11)
-    tabButtons[name] = b
-    b.MouseButton1Click:Connect(function()
-        currentTab = name
-        for n, btn in pairs(tabButtons) do
-            local active = n == name
-            btn.BackgroundColor3 = active and C.redDark or C.panel
-            btn.TextColor3 = active and C.text or C.muted
-        end
-        for n, frame in pairs(pageFrames) do frame.Visible = n == name end
+        BorderSizePixel = 0,
+    }, tabBar)
+    round(button, 15)
+    outline(button, Theme.strokeSoft, 1, 1)
+    tabs[spec.name] = button
+    button.MouseButton1Click:Connect(function() selectTab(spec.name) end)
+    button.MouseEnter:Connect(function()
+        if selectedTab ~= spec.name then tween(button, 0.12, {BackgroundColor3 = Theme.surfaceHover}) end
+    end)
+    button.MouseLeave:Connect(function()
+        if selectedTab ~= spec.name then tween(button, 0.12, {BackgroundColor3 = Theme.surface}) end
     end)
 end
 
-makeTab("General", 1)
-makeTab("Farm", 2)
-makeTab("Pets", 3)
-makeTab("Other", 4)
-
-local function makePage(name)
+local function newPage(name)
     local page = make("ScrollingFrame", {
-        Name = name,
-        Visible = name == currentTab,
+        Name = name .. "Page",
+        Visible = name == "General",
         BackgroundTransparency = 1,
         BorderSizePixel = 0,
         Size = UDim2.fromScale(1, 1),
         CanvasSize = UDim2.new(0, 0, 0, 0),
-        ScrollBarThickness = 4,
-        ScrollBarImageColor3 = C.red,
-    }, pages)
+        ScrollBarThickness = 3,
+        ScrollBarImageColor3 = Theme.red,
+        ScrollingDirection = Enum.ScrollingDirection.Y,
+    }, pageHost)
     local grid = make("UIGridLayout", {
-        CellPadding = UDim2.fromOffset(14, 14),
-        CellSize = UDim2.new(0.5, -8, 0, 330),
+        CellPadding = UDim2.fromOffset(18, 18),
+        CellSize = UDim2.new(0.5, -9, 0, 472),
         SortOrder = Enum.SortOrder.LayoutOrder,
     }, page)
     grid:GetPropertyChangedSignal("AbsoluteContentSize"):Connect(function()
         page.CanvasSize = UDim2.new(0, 0, 0, grid.AbsoluteContentSize.Y + 12)
     end)
-    pageFrames[name] = page
+    pages[name] = page
     return page
 end
 
-local function makeCard(parent, heading, order, height)
-    local card = make("Frame", {
+local function card(parent, titleText, icon, order)
+    local frame = make("Frame", {
+        Name = titleText:gsub("%W", "") .. "Card",
         LayoutOrder = order,
-        BackgroundColor3 = C.panel,
+        BackgroundColor3 = Theme.surface,
         BorderSizePixel = 0,
-        Size = UDim2.new(1, 0, 0, height or 250),
+        Size = UDim2.new(1, 0, 0, 472),
     }, parent)
-    corner(card, 13)
-    stroke(card, C.border, 0.18)
-    local h = label(card, heading, 17, C.text, Enum.Font.GothamSemibold)
-    h.Position = UDim2.fromOffset(18, 10)
-    h.Size = UDim2.new(1, -36, 0, 34)
-    local line = make("Frame", {
-        Position = UDim2.fromOffset(16, 51),
-        Size = UDim2.new(1, -32, 0, 1),
-        BackgroundColor3 = C.border,
+    round(frame, 18)
+    outline(frame, Theme.stroke, 0.16, 1)
+    local iconBox = make("Frame", {
+        Position = UDim2.fromOffset(24, 20),
+        Size = UDim2.fromOffset(48, 48),
+        BackgroundColor3 = Theme.surfaceActive,
         BorderSizePixel = 0,
-    }, card)
-    return card
+    }, frame)
+    round(iconBox, 12)
+    local glyph = text(iconBox, icon, 27, Theme.red, Enum.Font.GothamBold)
+    glyph.Size = UDim2.fromScale(1, 1)
+    glyph.TextXAlignment = Enum.TextXAlignment.Center
+    local title = text(frame, titleText, 21, Theme.white, Enum.Font.GothamBold)
+    title.Position = UDim2.fromOffset(92, 18)
+    title.Size = UDim2.new(1, -116, 0, 52)
+    local divider = make("Frame", {
+        Position = UDim2.fromOffset(24, 88),
+        Size = UDim2.new(1, -48, 0, 1),
+        BackgroundColor3 = Theme.strokeSoft,
+        BorderSizePixel = 0,
+    }, frame)
+    return frame
 end
 
-local function makeToggle(parent, text, description, y, default)
+local function toggle(parent, titleText, description, y, default)
     local row = make("Frame", {
         BackgroundTransparency = 1,
-        Position = UDim2.fromOffset(16, y),
-        Size = UDim2.new(1, -32, 0, description and 57 or 42),
+        Position = UDim2.fromOffset(26, y),
+        Size = UDim2.new(1, -52, 0, 78),
     }, parent)
-    local name = label(row, text, 14, C.text, Enum.Font.GothamMedium)
-    name.Size = UDim2.new(1, -76, 0, 22)
-    name.Position = UDim2.fromOffset(0, 0)
-    if description then
-        local desc = label(row, description, 11, C.muted)
-        desc.Size = UDim2.new(1, -8, 0, 22)
-        desc.Position = UDim2.fromOffset(0, 23)
-    end
+    local title = text(row, titleText, 17, Theme.white, Enum.Font.GothamSemibold)
+    title.Size = UDim2.new(1, -104, 0, 27)
+    title.Position = UDim2.fromOffset(0, 0)
+    local desc = text(row, description, 14, Theme.muted, Enum.Font.Gotham)
+    desc.Size = UDim2.new(1, -4, 0, 24)
+    desc.Position = UDim2.fromOffset(0, 31)
+
     local track = make("TextButton", {
         Text = "",
         AutoButtonColor = false,
-        BackgroundColor3 = default and C.red or C.off,
-        Position = UDim2.new(1, -54, 0, 4),
-        Size = UDim2.fromOffset(52, 26),
+        BackgroundColor3 = default and Theme.red2 or Theme.track,
+        Position = UDim2.new(1, -88, 0, 4),
+        Size = UDim2.fromOffset(82, 42),
+        BorderSizePixel = 0,
     }, row)
-    corner(track, 20)
-    local knob = make("Frame", {
-        BackgroundColor3 = Color3.fromRGB(238, 233, 235),
-        Size = UDim2.fromOffset(20, 20),
-        Position = default and UDim2.new(1, -23, 0, 3) or UDim2.fromOffset(3, 3),
+    round(track, 22)
+    outline(track, Theme.strokeSoft, 0.4, 1)
+    local dot = make("Frame", {
+        BackgroundColor3 = Theme.knob,
+        Position = default and UDim2.new(1, -37, 0, 5) or UDim2.fromOffset(5, 5),
+        Size = UDim2.fromOffset(32, 32),
+        BorderSizePixel = 0,
     }, track)
-    corner(knob, 20)
+    round(dot, 18)
     local state = default or false
     track.MouseButton1Click:Connect(function()
         state = not state
-        TweenService:Create(track, TweenInfo.new(0.15), {
-            BackgroundColor3 = state and C.red or C.off
-        }):Play()
-        TweenService:Create(knob, TweenInfo.new(0.15), {
-            Position = state and UDim2.new(1, -23, 0, 3) or UDim2.fromOffset(3, 3)
-        }):Play()
+        tween(track, 0.16, {BackgroundColor3 = state and Theme.red2 or Theme.track})
+        tween(dot, 0.16, {Position = state and UDim2.new(1, -37, 0, 5) or UDim2.fromOffset(5, 5)})
     end)
     return function() return state end
 end
 
-local function makeSlider(parent, text, y, initial, suffix)
+local function slider(parent, titleText, description, y, initial, suffix)
     local row = make("Frame", {
         BackgroundTransparency = 1,
-        Position = UDim2.fromOffset(16, y),
-        Size = UDim2.new(1, -32, 0, 70),
+        Position = UDim2.fromOffset(26, y),
+        Size = UDim2.new(1, -52, 0, 112),
     }, parent)
-    label(row, text, 14, C.text, Enum.Font.GothamMedium).Size = UDim2.new(0.7, 0, 0, 22)
-    local value = label(row, tostring(initial) .. (suffix or ""), 13, C.text)
-    value.Size = UDim2.new(0, 55, 0, 22)
-    value.Position = UDim2.new(1, -55, 0, 0)
+    local title = text(row, titleText, 17, Theme.white, Enum.Font.GothamSemibold)
+    title.Size = UDim2.new(1, -90, 0, 26)
+    local value = text(row, tostring(initial) .. (suffix or ""), 16, Theme.white, Enum.Font.GothamMedium)
+    value.Size = UDim2.fromOffset(84, 26)
+    value.Position = UDim2.new(1, -84, 0, 0)
     value.TextXAlignment = Enum.TextXAlignment.Right
+    local desc = text(row, description, 14, Theme.muted, Enum.Font.Gotham)
+    desc.Position = UDim2.fromOffset(0, 29)
+    desc.Size = UDim2.new(1, 0, 0, 24)
+
     local bar = make("TextButton", {
         Text = "",
         AutoButtonColor = false,
-        BackgroundColor3 = C.off,
-        Position = UDim2.fromOffset(0, 40),
-        Size = UDim2.new(1, -60, 0, 5),
+        BackgroundColor3 = Theme.track,
+        Position = UDim2.fromOffset(0, 78),
+        Size = UDim2.new(1, -92, 0, 7),
+        BorderSizePixel = 0,
     }, row)
-    corner(bar, 5)
+    round(bar, 5)
+    local ratio = math.clamp(initial / 100, 0, 1)
     local fill = make("Frame", {
-        BackgroundColor3 = C.red,
-        Size = UDim2.new(math.clamp(initial / 100, 0, 1), 0, 1, 0),
+        BackgroundColor3 = Theme.red,
+        Size = UDim2.new(ratio, 0, 1, 0),
         BorderSizePixel = 0,
     }, bar)
-    corner(fill, 5)
+    round(fill, 5)
     local knob = make("Frame", {
         AnchorPoint = Vector2.new(0.5, 0.5),
-        Position = UDim2.new(math.clamp(initial / 100, 0, 1), 0, 0.5, 0),
-        Size = UDim2.fromOffset(14, 14),
-        BackgroundColor3 = C.red,
+        Position = UDim2.new(ratio, 0, 0.5, 0),
+        Size = UDim2.fromOffset(23, 23),
+        BackgroundColor3 = Theme.red,
+        BorderSizePixel = 0,
     }, bar)
-    corner(knob, 10)
+    round(knob, 15)
+
     local dragging = false
     local function update(x)
         local alpha = math.clamp((x - bar.AbsolutePosition.X) / bar.AbsoluteSize.X, 0, 1)
@@ -371,133 +440,130 @@ local function makeSlider(parent, text, y, initial, suffix)
     end)
 end
 
-local function makeDropdown(parent, text, y, options)
+local function dropdown(parent, titleText, description, y, options)
     local row = make("Frame", {
         BackgroundTransparency = 1,
-        Position = UDim2.fromOffset(16, y),
-        Size = UDim2.new(1, -32, 0, 62),
+        Position = UDim2.fromOffset(26, y),
+        Size = UDim2.new(1, -52, 0, 104),
     }, parent)
-    label(row, text, 13, C.text, Enum.Font.GothamMedium).Size = UDim2.new(1, 0, 0, 22)
-    local btn = make("TextButton", {
-        Text = (options[1] or "Select") .. "  ▾",
-        TextColor3 = C.text,
-        TextSize = 13,
-        Font = Enum.Font.Gotham,
+    local title = text(row, titleText, 17, Theme.white, Enum.Font.GothamSemibold)
+    title.Size = UDim2.new(1, 0, 0, 26)
+    local desc = text(row, description, 14, Theme.muted, Enum.Font.Gotham)
+    desc.Position = UDim2.fromOffset(0, 28)
+    desc.Size = UDim2.new(1, 0, 0, 23)
+    local button = make("TextButton", {
+        Text = (options[1] or "Select") .. "     ▾",
         TextXAlignment = Enum.TextXAlignment.Left,
-        BackgroundColor3 = C.panel2,
-        Position = UDim2.fromOffset(0, 26),
-        Size = UDim2.new(1, 0, 0, 32),
+        TextColor3 = Theme.text,
+        TextSize = 15,
+        Font = Enum.Font.Gotham,
+        BackgroundColor3 = Theme.surfaceHover,
+        Position = UDim2.fromOffset(0, 58),
+        Size = UDim2.new(1, 0, 0, 38),
         AutoButtonColor = false,
+        BorderSizePixel = 0,
     }, row)
-    corner(btn, 8)
+    round(button, 9)
     local index = 1
-    btn.MouseButton1Click:Connect(function()
+    button.MouseButton1Click:Connect(function()
         index = index % #options + 1
-        btn.Text = options[index] .. "  ▾"
+        button.Text = options[index] .. "     ▾"
     end)
 end
 
--- GENERAL page
-local general = makePage("General")
-local farmCard = makeCard(general, "◉   Farm", 1, 330)
-makeToggle(farmCard, "Auto Farm", "Automatically complete tasks and farm bucks.", 64, false)
-makeToggle(farmCard, "Baby Farm", "Take care of your baby automatically.", 126, false)
-makeToggle(farmCard, "Pet Farm", "Automatically care for your pets.", 188, false)
-makeToggle(farmCard, "Hatch Eggs", "Automatically hatch eligible eggs.", 250, false)
+-- GENERAL: two balanced reference-style cards.
+local general = newPage("General")
+local farmCard = card(general, "Farm", "▶", 1)
+toggle(farmCard, "Auto Farm", "Automatically complete tasks and farm bucks.", 112, false)
+toggle(farmCard, "Baby Farm", "Take care of your baby automatically.", 201, false)
+toggle(farmCard, "Pet Farm", "Automatically care for your pets.", 290, false)
+toggle(farmCard, "Hatch Eggs", "Automatically hatch eligible eggs.", 379, false)
 
-local settingsCard = makeCard(general, "⚙   Settings", 2, 330)
-makeSlider(settingsCard, "Task Delay", 72, 35, "s")
-makeToggle(settingsCard, "Smoothing", "Smooth actions for more natural behavior.", 150, false)
-makeSlider(settingsCard, "Smoothing Speed", 218, 35, "%")
+local settingsCard = card(general, "Settings", "⚙", 2)
+slider(settingsCard, "Task Delay", "Delay between actions.", 112, 45, "s")
+toggle(settingsCard, "Smoothing", "Smooth actions for more natural behavior.", 235, false)
+slider(settingsCard, "Smoothing Speed", "Speed of smoothing.", 340, 35, "%")
 
--- FARM page
-local farmPage = makePage("Farm")
-local eggCard = makeCard(farmPage, "◯   Egg Settings", 1, 220)
-makeToggle(eggCard, "Auto Buy Eggs", "Automatically buy selected eggs.", 65, false)
-makeDropdown(eggCard, "Egg Type", 130, {"All Eggs", "Garden Egg", "Cracked Egg", "Royal Egg"})
+-- FARM page.
+local farmPage = newPage("Farm")
+local eggCard = card(farmPage, "Egg Settings", "◉", 1)
+toggle(eggCard, "Auto Buy Eggs", "Automatically buy selected eggs.", 112, false)
+dropdown(eggCard, "Egg Type", "Choose which eggs can be purchased.", 215, {"Any eligible egg", "Cracked Egg", "Pet Egg", "Royal Egg"})
+slider(eggCard, "Hatch Limit", "Maximum eggs to hatch in one session.", 335, 50, "")
 
-local taskCard = makeCard(farmPage, "✓   Task Settings", 2, 220)
-makeToggle(taskCard, "Task Floor", "Complete tasks on the task floor.", 65, true)
-makeToggle(taskCard, "Pause Farm", "Pause automation while travelling.", 130, false)
+local taskCard = card(farmPage, "Task Settings", "✓", 2)
+toggle(taskCard, "Task Floor", "Complete tasks on the task floor.", 112, true)
+toggle(taskCard, "Pause Farm", "Pause automation temporarily.", 201, false)
+toggle(taskCard, "Task Notifications", "Show a notice when a task completes.", 290, true)
 
--- PETS page
-local petsPage = makePage("Pets")
-local petCard = makeCard(petsPage, "♧   Pet Manager", 1, 220)
-makeToggle(petCard, "Auto Potion", "Use selected potions on eligible pets.", 65, false)
-makeToggle(petCard, "Neon Maker", "Prepare eligible pets for neon.", 130, false)
+-- PETS page.
+local petsPage = newPage("Pets")
+local petManager = card(petsPage, "Pet Manager", "♧", 1)
+toggle(petManager, "Auto Potion", "Use selected potions on eligible pets.", 112, false)
+toggle(petManager, "Neon Maker", "Manage eligible pets for neon.", 201, false)
+toggle(petManager, "Protect Favorites", "Exclude favorited pets from actions.", 290, true)
+dropdown(petManager, "Pet Selection", "Choose which pets are eligible.", 380, {"Equipped pet", "Selected pets", "All eligible pets"})
 
-local petSettings = makeCard(petsPage, "Pet Settings", 2, 220)
-makeDropdown(petSettings, "Potion Target", 65, {"Farm pet", "All pets", "Selected pets"})
-makeToggle(petSettings, "Protect Favorites", "Exclude favorited pets from actions.", 140, true)
+local petOptions = card(petsPage, "Pet Options", "⚙", 2)
+dropdown(petOptions, "Potion Target", "Select the target for potion use.", 112, {"Farm pet", "Selected pets", "All eligible pets"})
+toggle(petOptions, "Skip Locked Pets", "Never include locked pets.", 215, true)
+toggle(petOptions, "Skip Favorites", "Never include favorited pets.", 304, true)
 
--- OTHER page
-local other = makePage("Other")
-local utility = makeCard(other, "Other Tools", 1, 220)
-makeToggle(utility, "Anti-AFK", "Visual preview only — no idle hooks are changed.", 65, false)
-makeToggle(utility, "Auto Rejoin", "Visual preview only — no reconnect is performed.", 130, false)
+-- OTHER page.
+local other = newPage("Other")
+local utility = card(other, "Utilities", "•••", 1)
+toggle(utility, "Anti-AFK", "Keep the session active.", 112, false)
+toggle(utility, "Auto Rejoin", "Reconnect after an unexpected disconnect.", 201, false)
+toggle(utility, "Hide Other Players", "Hide other player models locally.", 290, false)
+toggle(utility, "Discord Notifications", "Send selected status notifications.", 379, false)
 
-local info = makeCard(other, "About", 2, 220)
-local about = label(info, "FROST PET FARM\nCustom interface preview\n\nThis build demonstrates the redesigned layout and controls only. It does not run Adopt Me automation.", 13, C.muted)
-about.Position = UDim2.fromOffset(18, 66)
-about.Size = UDim2.new(1, -36, 1, -78)
-about.TextYAlignment = Enum.TextYAlignment.Top
+local misc = card(other, "General Options", "⚙", 2)
+dropdown(misc, "Interface Theme", "Choose the interface accent.", 112, {"Frost Red", "Dark Red", "Monochrome"})
+toggle(misc, "Open on Launch", "Show the interface when loaded.", 215, true)
+toggle(misc, "Compact Mode", "Use tighter spacing in cards.", 304, false)
 
--- Navigation buttons: icon-only, matching the reference layout.
-for i, item in ipairs(navItems) do
-    local b = make("TextButton", {
+-- Left navigation, icon-only with selected marker and hover feedback.
+for i, item in ipairs(railItems) do
+    local button = make("TextButton", {
+        Name = item[2],
         LayoutOrder = i,
         Text = item[1],
-        TextSize = 22,
-        Font = Enum.Font.GothamMedium,
-        TextColor3 = i == 2 and C.text or C.muted,
-        BackgroundColor3 = i == 2 and C.redDark or C.sidebar,
-        BackgroundTransparency = i == 2 and 0.12 or 1,
-        Size = UDim2.fromOffset(54, 46),
+        TextSize = 25,
+        Font = Enum.Font.Gotham,
+        TextColor3 = i == 2 and Theme.white or Theme.muted,
+        BackgroundColor3 = i == 2 and Theme.surfaceActive or Theme.rail,
+        BackgroundTransparency = i == 2 and 0 or 1,
+        Size = UDim2.fromOffset(76, 62),
         AutoButtonColor = false,
-    }, navHolder)
-    corner(b, 10)
-    navButtons[item[2]] = b
-    b.MouseButton1Click:Connect(function()
+        BorderSizePixel = 0,
+    }, railHolder)
+    round(button, 14)
+    railButtons[item[2]] = button
+    button.MouseEnter:Connect(function()
+        if i ~= 2 then tween(button, 0.12, {BackgroundColor3 = Theme.surfaceHover, BackgroundTransparency = 0}) end
+    end)
+    button.MouseLeave:Connect(function()
+        if i ~= 2 then tween(button, 0.12, {BackgroundTransparency = 1}) end
+    end)
+    button.MouseButton1Click:Connect(function()
         local map = {
             Dashboard = "General", Farm = "Farm", Pets = "Pets",
             Shop = "Other", Rewards = "Other", Event = "Other",
-            Transfer = "Other", Teleport = "Other", Discord = "Other",
-            Tools = "Other", Configs = "Other", Settings = "Other",
-            Support = "Other", Favorites = "Pets",
+            Transfer = "Other", Settings = "Other",
         }
         local target = map[item[2]] or "General"
-        currentTab = target
-        for n, btn in pairs(tabButtons) do
-            local active = n == target
-            btn.BackgroundColor3 = active and C.redDark or C.panel
-            btn.TextColor3 = active and C.text or C.muted
+        selectTab(target)
+        for key, otherButton in pairs(railButtons) do
+            local active = key == item[2]
+            tween(otherButton, 0.12, {
+                BackgroundColor3 = active and Theme.surfaceActive or Theme.rail,
+                BackgroundTransparency = active and 0 or 1,
+                TextColor3 = active and Theme.white or Theme.muted,
+            })
         end
-        for n, frame in pairs(pageFrames) do frame.Visible = n == target end
-        for n, btn in pairs(navButtons) do
-            local active = n == item[2]
-            btn.BackgroundColor3 = active and C.redDark or C.sidebar
-            btn.BackgroundTransparency = active and 0.12 or 1
-            btn.TextColor3 = active and C.text or C.muted
-        end
+        tween(activeMarker, 0.16, {Position = UDim2.fromOffset(0, 119 + (i - 1) * 71)})
     end)
 end
 
--- Start with General selected.
-tabButtons.General.BackgroundColor3 = C.redDark
-tabButtons.General.TextColor3 = C.text
-
-local profile = label(sidebar, string.upper(string.sub(player.Name, 1, 1)), 16, C.text, Enum.Font.GothamBold)
-profile.AnchorPoint = Vector2.new(0.5, 1)
-profile.Position = UDim2.new(0.5, 0, 1, -12)
-profile.Size = UDim2.fromOffset(34, 30)
-profile.BackgroundColor3 = C.panel2
-profile.BackgroundTransparency = 0
-profile.TextXAlignment = Enum.TextXAlignment.Center
-corner(profile, 17)
-
-print("[Frost Pet Farm] GUI preview loaded. UI-only build; original game automation callbacks are not connected.")
--- Integration map for the original source:
--- Dashboard, Farm, Pets, Shop, Rewards, Event, Transfer, Teleport,
--- Discord, Tools, Configs, Settings, Support, Favorites.
--- Connect each control's state/callback to the corresponding existing C/UI handler
--- only after reviewing that handler and its side effects.
+selectTab("General")
+print("[Frost Pet Farm] Reference-style UI preview loaded. Visual-only build; original automation is not connected.")
