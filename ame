@@ -182,7 +182,7 @@ local function text(parent, value, size, color, weight)
         Text = value,
         TextColor3 = color or Theme.text,
         TextSize = size or 14,
-        Font = weight or Enum.Font.Gotham,
+        Font = weight or Enum.Font.GothamMedium,
         TextXAlignment = Enum.TextXAlignment.Left,
         TextYAlignment = Enum.TextYAlignment.Center,
         TextWrapped = false,
@@ -427,7 +427,7 @@ for i, spec in ipairs(tabSpecs) do
         Text = spec.name,
         TextColor3 = Theme.muted,
         TextSize = 16,
-        Font = Enum.Font.GothamMedium,
+        Font = Enum.Font.GothamSemibold,
         AutoButtonColor = false,
         BorderSizePixel = 0,
     }, tabBar)
@@ -657,7 +657,7 @@ local function slider(parent, titleText, description, y, initial, suffix)
     }, parent)
     local title = text(row, titleText, 17, Theme.white, Enum.Font.GothamSemibold)
     title.Size = UDim2.new(1, -90, 0, 26)
-    local value = text(row, tostring(initial) .. (suffix or ""), 16, Theme.white, Enum.Font.GothamMedium)
+    local value = text(row, tostring(initial) .. (suffix or ""), 16, Theme.white, Enum.Font.GothamSemibold)
     value.Size = UDim2.fromOffset(84, 26)
     value.Position = UDim2.new(1, -84, 0, 0)
     value.TextXAlignment = Enum.TextXAlignment.Right
