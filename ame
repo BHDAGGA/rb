@@ -12,6 +12,27 @@ local playerGui = player:WaitForChild("PlayerGui")
 local old = playerGui:FindFirstChild("FrostPetFarmPreview")
 if old then old:Destroy() end
 
+-- Upload Frost-Pet-Farm-Custom-Icons.png to Roblox as an image/decal,
+-- then replace this placeholder with the uploaded asset ID.
+local ICON_SHEET = "rbxassetid://REPLACE_WITH_UPLOADED_ICON_SHEET_ID"
+local ICON_CELL = Vector2.new(384, 341)
+
+local function addIcon(parent, column, row, size, tint)
+    local icon = Instance.new("ImageLabel")
+    icon.Name = "CustomIcon"
+    icon.BackgroundTransparency = 1
+    icon.Image = ICON_SHEET
+    icon.ImageRectOffset = Vector2.new(column * ICON_CELL.X, row * ICON_CELL.Y)
+    icon.ImageRectSize = ICON_CELL
+    icon.Size = UDim2.fromOffset(size, size)
+    icon.AnchorPoint = Vector2.new(0.5, 0.5)
+    icon.Position = UDim2.fromScale(0.5, 0.5)
+    icon.ImageColor3 = tint or Color3.fromRGB(255, 255, 255)
+    icon.ScaleType = Enum.ScaleType.Fit
+    icon.Parent = parent
+    return icon
+end
+
 local Theme = {
     bg = Color3.fromRGB(13, 11, 12),
     rail = Color3.fromRGB(28, 12, 16),
@@ -82,18 +103,18 @@ local main = make("Frame", {
     Name = "FrostWindow",
     AnchorPoint = Vector2.new(0.5, 0.5),
     Position = UDim2.fromScale(0.5, 0.5),
-    Size = UDim2.new(0.88, 0, 0.82, 0),
+    Size = UDim2.new(0.82, 0, 0.84, 0),
     BackgroundColor3 = Theme.bg,
     BorderSizePixel = 0,
     ClipsDescendants = true,
 }, gui)
 round(main, 22)
 outline(main, Theme.stroke, 0.05, 1.2)
-make("UISizeConstraint", {MinSize = Vector2.new(760, 500), MaxSize = Vector2.new(1500, 900)}, main)
+make("UISizeConstraint", {MinSize = Vector2.new(760, 520), MaxSize = Vector2.new(1120, 720)}, main)
 
 local rail = make("Frame", {
     Name = "NavigationRail",
-    Size = UDim2.new(0, 116, 1, 0),
+    Size = UDim2.new(0, 92, 1, 0),
     BackgroundColor3 = Theme.rail,
     BorderSizePixel = 0,
 }, main)
@@ -113,25 +134,25 @@ brand.TextYAlignment = Enum.TextYAlignment.Center
 
 local activeMarker = make("Frame", {
     BackgroundColor3 = Theme.red,
-    Position = UDim2.fromOffset(0, 164),
+    Position = UDim2.fromOffset(0, 154),
     Size = UDim2.new(0, 5, 0, 76),
     BorderSizePixel = 0,
 }, rail)
 round(activeMarker, 5)
 
 local railItems = {
-    {"▦", "Dashboard"}, {"◎", "Farm"}, {"♧", "Pets"},
-    {"🛒", "Shop"}, {"♙", "Rewards"}, {"▣", "Event"},
-    {"⇄", "Transfer"}, {"⚙", "Settings"},
+    {0, 0, "Dashboard"}, {1, 0, "Farm"}, {2, 0, "Pets"},
+    {3, 0, "Shop"}, {0, 1, "Rewards"}, {1, 1, "Event"},
+    {2, 1, "Transfer"}, {3, 1, "Settings"},
 }
 local railButtons = {}
 local railHolder = make("Frame", {
     BackgroundTransparency = 1,
-    Position = UDim2.fromOffset(17, 110),
-    Size = UDim2.new(1, -34, 1, -180),
+    Position = UDim2.fromOffset(8, 100),
+    Size = UDim2.new(1, -16, 1, -118),
 }, rail)
 make("UIListLayout", {
-    Padding = UDim.new(0, 9),
+    Padding = UDim.new(0, 6),
     HorizontalAlignment = Enum.HorizontalAlignment.Center,
     SortOrder = Enum.SortOrder.LayoutOrder,
 }, railHolder)
@@ -139,8 +160,8 @@ make("UIListLayout", {
 local body = make("Frame", {
     Name = "Body",
     BackgroundTransparency = 1,
-    Position = UDim2.new(0, 116, 0, 0),
-    Size = UDim2.new(1, -116, 1, 0),
+    Position = UDim2.new(0, 92, 0, 0),
+    Size = UDim2.new(1, -92, 1, 0),
 }, main)
 
 local header = make("Frame", {
@@ -225,8 +246,8 @@ end
 
 local tabBar = make("Frame", {
     BackgroundTransparency = 1,
-    Position = UDim2.fromOffset(36, 78),
-    Size = UDim2.new(1, -72, 0, 68),
+    Position = UDim2.fromOffset(30, 78),
+    Size = UDim2.new(1, -60, 0, 62),
 }, body)
 make("UIListLayout", {
     FillDirection = Enum.FillDirection.Horizontal,
@@ -236,15 +257,15 @@ make("UIListLayout", {
 
 local pageHost = make("Frame", {
     BackgroundTransparency = 1,
-    Position = UDim2.fromOffset(28, 154),
-    Size = UDim2.new(1, -56, 1, -174),
+    Position = UDim2.fromOffset(24, 148),
+    Size = UDim2.new(1, -48, 1, -166),
 }, body)
 
 local tabSpecs = {
-    {name = "General", icon = "⌂"},
-    {name = "Farm", icon = "♣"},
-    {name = "Pets", icon = "♧"},
-    {name = "Other", icon = "•••"},
+    {name = "General", col = 0, row = 2},
+    {name = "Farm", col = 2, row = 0},
+    {name = "Pets", col = 2, row = 0},
+    {name = "Other", col = 3, row = 2},
 }
 local tabs, pages = {}, {}
 local selectedTab = "General"
@@ -267,9 +288,9 @@ for i, spec in ipairs(tabSpecs) do
     local button = make("TextButton", {
         Name = spec.name,
         LayoutOrder = i,
-        Size = UDim2.fromOffset(190, 58),
+        Size = UDim2.fromOffset(158, 52),
         BackgroundColor3 = Theme.surface,
-        Text = spec.icon .. "   " .. spec.name,
+        Text = spec.name,
         TextColor3 = Theme.muted,
         TextSize = 16,
         Font = Enum.Font.GothamMedium,
@@ -278,6 +299,14 @@ for i, spec in ipairs(tabSpecs) do
     }, tabBar)
     round(button, 15)
     outline(button, Theme.strokeSoft, 1, 1)
+    local tabIcon = make("Frame", {
+        BackgroundTransparency = 1,
+        Position = UDim2.new(0, 17, 0.5, -14),
+        Size = UDim2.fromOffset(28, 28),
+    }, button)
+    addIcon(tabIcon, spec.col, spec.row, 24, Theme.text)
+    button.TextXAlignment = Enum.TextXAlignment.Center
+    button.Text = "       " .. spec.name
     tabs[spec.name] = button
     button.MouseButton1Click:Connect(function() selectTab(spec.name) end)
     button.MouseEnter:Connect(function()
@@ -302,7 +331,7 @@ local function newPage(name)
     }, pageHost)
     local grid = make("UIGridLayout", {
         CellPadding = UDim2.fromOffset(18, 18),
-        CellSize = UDim2.new(0.5, -9, 0, 472),
+        CellSize = UDim2.new(0.5, -9, 0, 392),
         SortOrder = Enum.SortOrder.LayoutOrder,
     }, page)
     grid:GetPropertyChangedSignal("AbsoluteContentSize"):Connect(function()
@@ -318,7 +347,7 @@ local function card(parent, titleText, icon, order)
         LayoutOrder = order,
         BackgroundColor3 = Theme.surface,
         BorderSizePixel = 0,
-        Size = UDim2.new(1, 0, 0, 472),
+        Size = UDim2.new(1, 0, 0, 392),
     }, parent)
     round(frame, 18)
     outline(frame, Theme.stroke, 0.16, 1)
@@ -329,9 +358,12 @@ local function card(parent, titleText, icon, order)
         BorderSizePixel = 0,
     }, frame)
     round(iconBox, 12)
-    local glyph = text(iconBox, icon, 27, Theme.red, Enum.Font.GothamBold)
-    glyph.Size = UDim2.fromScale(1, 1)
-    glyph.TextXAlignment = Enum.TextXAlignment.Center
+    local iconMap = {
+        ["▶"] = {1, 0}, ["⚙"] = {3, 1}, ["◉"] = {1, 0},
+        ["✓"] = {0, 1}, ["♧"] = {2, 0}, ["•••"] = {3, 2},
+    }
+    local coords = iconMap[icon] or {3, 2}
+    addIcon(iconBox, coords[1], coords[2], 29, Theme.red)
     local title = text(frame, titleText, 21, Theme.white, Enum.Font.GothamBold)
     title.Position = UDim2.fromOffset(92, 18)
     title.Size = UDim2.new(1, -116, 0, 52)
@@ -474,15 +506,15 @@ end
 -- GENERAL: two balanced reference-style cards.
 local general = newPage("General")
 local farmCard = card(general, "Farm", "▶", 1)
-toggle(farmCard, "Auto Farm", "Automatically complete tasks and farm bucks.", 112, false)
-toggle(farmCard, "Baby Farm", "Take care of your baby automatically.", 201, false)
-toggle(farmCard, "Pet Farm", "Automatically care for your pets.", 290, false)
-toggle(farmCard, "Hatch Eggs", "Automatically hatch eligible eggs.", 379, false)
+toggle(farmCard, "Auto Farm", "Automatically complete tasks and farm bucks.", 104, false)
+toggle(farmCard, "Baby Farm", "Take care of your baby automatically.", 174, false)
+toggle(farmCard, "Pet Farm", "Automatically care for your pets.", 244, false)
+toggle(farmCard, "Hatch Eggs", "Automatically hatch eligible eggs.", 314, false)
 
 local settingsCard = card(general, "Settings", "⚙", 2)
-slider(settingsCard, "Task Delay", "Delay between actions.", 112, 45, "s")
-toggle(settingsCard, "Smoothing", "Smooth actions for more natural behavior.", 235, false)
-slider(settingsCard, "Smoothing Speed", "Speed of smoothing.", 340, 35, "%")
+slider(settingsCard, "Task Delay", "Delay between actions.", 104, 45, "s")
+toggle(settingsCard, "Smoothing", "Smooth actions for more natural behavior.", 220, false)
+slider(settingsCard, "Smoothing Speed", "Speed of smoothing.", 292, 35, "%")
 
 -- FARM page.
 local farmPage = newPage("Farm")
@@ -525,20 +557,21 @@ toggle(misc, "Compact Mode", "Use tighter spacing in cards.", 304, false)
 -- Left navigation, icon-only with selected marker and hover feedback.
 for i, item in ipairs(railItems) do
     local button = make("TextButton", {
-        Name = item[2],
+        Name = item[3],
         LayoutOrder = i,
-        Text = item[1],
-        TextSize = 25,
+        Text = "",
+        TextSize = 1,
         Font = Enum.Font.Gotham,
         TextColor3 = i == 2 and Theme.white or Theme.muted,
         BackgroundColor3 = i == 2 and Theme.surfaceActive or Theme.rail,
         BackgroundTransparency = i == 2 and 0 or 1,
-        Size = UDim2.fromOffset(76, 62),
+        Size = UDim2.fromOffset(64, 48),
         AutoButtonColor = false,
         BorderSizePixel = 0,
     }, railHolder)
     round(button, 14)
-    railButtons[item[2]] = button
+    addIcon(button, item[1], item[2], 27, i == 2 and Theme.white or Theme.muted)
+    railButtons[item[3]] = button
     button.MouseEnter:Connect(function()
         if i ~= 2 then tween(button, 0.12, {BackgroundColor3 = Theme.surfaceHover, BackgroundTransparency = 0}) end
     end)
@@ -551,17 +584,17 @@ for i, item in ipairs(railItems) do
             Shop = "Other", Rewards = "Other", Event = "Other",
             Transfer = "Other", Settings = "Other",
         }
-        local target = map[item[2]] or "General"
+        local target = map[item[3]] or "General"
         selectTab(target)
         for key, otherButton in pairs(railButtons) do
-            local active = key == item[2]
+            local active = key == item[3]
             tween(otherButton, 0.12, {
                 BackgroundColor3 = active and Theme.surfaceActive or Theme.rail,
                 BackgroundTransparency = active and 0 or 1,
                 TextColor3 = active and Theme.white or Theme.muted,
             })
         end
-        tween(activeMarker, 0.16, {Position = UDim2.fromOffset(0, 119 + (i - 1) * 71)})
+        tween(activeMarker, 0.16, {Position = UDim2.fromOffset(0, 100 + (i - 1) * 54), Size = UDim2.new(0, 4, 0, 48)})
     end)
 end
 
