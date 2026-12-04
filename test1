@@ -1,7 +1,7 @@
 --!nonstrict
 if not game:IsLoaded() then game.Loaded:Wait() end
 repeat task.wait() until game:GetService("Players").LocalPlayer
--- Frost Pet Farm | Rayfield V15 interface
+-- Hot Doggo Scripts | Rayfield V15 interface
 --[====[
 Mozilla Public License Version 2.0
 ==================================
@@ -570,7 +570,7 @@ local pawifyTheme, Window = nil, {}
 do
     local roles = { "Background", "Surface", "Button", "Accent", "Text", "Muted", "Stroke" }
     local presets = {
-        Frost = { "212435", "2A2E44", "3A3F5C", "EC6FA5", "F4F5FB", "9CA2BF", "353A55" },
+        Doggo = { "212435", "2A2E44", "3A3F5C", "EC6FA5", "F4F5FB", "9CA2BF", "353A55" },
         Pink = { "FFF4FB", "FFFFFF", "FAE0F2", "C775B7", "664170", "96729C", "EBC9E7" },
         Lavender = { "F6F0FF", "FFFCFF", "E7DAFA", "9E7ED2", "5C417D", "8D79A5", "DAC8F2" },
         Cloud = { "FFFBFE", "FFFFFF", "F7E7FA", "CC90CA", "644A74", "9D85AA", "EDDAF4" },
@@ -585,7 +585,7 @@ do
         Gold = { "FFF8E9", "FFFDFA", "F8E8C6", "A87523", "654819", "92794F", "E8D0A1" },
     }
     function pawifyTheme(name)
-        local colors = presets[name] or presets.Frost
+        local colors = presets[name] or presets.Doggo
         local result = {}
         for i, role in ipairs(roles) do result[role] = Color3.fromHex(colors[i]) end
         local a = result.Accent
@@ -3461,9 +3461,9 @@ end
         end
         return t
     end
-    local palette=pawifyTheme("Frost")
+    local palette=pawifyTheme("Doggo")
     local prefs={privacy=false,transparency=0,reduced=false,compact=false,sounds=false,remember=false,last="Dashboard",favorites={},recent={},recentFeatures={},notices={},accent=nil,basePalette=palette,ready=false}
-    local rf=loadLocalRayfield():CreateWindow({name="Frost Pet Farm", subtitle="Adopt Me · Auto Farm",
+    local rf=loadLocalRayfield():CreateWindow({name="Hot Doggo Scripts", subtitle="Adopt Me · Auto Farm",
         profile="@" .. LP.Name,theme=rayTheme(palette),sidebarLayout=true,locale="en",
         showName="Open UI",showIconOnly=true,configuration={autoSave=false,autoLoad=false}})
     rf.settings.welcomeToast=false
@@ -3523,7 +3523,7 @@ end
     local perf=Instance.new("Frame")
     perf.Name="Performance"; perf.Size=UDim2.fromScale(1,1); perf.BackgroundColor3=Color3.new(0,0,0); perf.Visible=false; perf.Parent=overlay
     local perfText=Instance.new("TextLabel")
-    perfText.BackgroundTransparency=1; perfText.TextColor3=Color3.new(1,1,1); perfText.Text="Frost Pet Farm"
+    perfText.BackgroundTransparency=1; perfText.TextColor3=Color3.new(1,1,1); perfText.Text="Hot Doggo Scripts"
     perfText.TextWrapped=true; perfText.TextSize=18; perfText.Size=UDim2.fromScale(.8,.4); perfText.Position=UDim2.fromScale(.1,.2); perfText.Parent=perf
     local perfExit=Instance.new("TextButton")
     perfExit.Text="Restore display"; perfExit.Size=UDim2.fromOffset(180,44); perfExit.AnchorPoint=Vector2.new(.5,.5)
@@ -3537,9 +3537,9 @@ end
     end
     function Window:Notify(o)
         if rf.unloaded then return end
-        local title=tostring(o.Title or "Frost")
+        local title=tostring(o.Title or "Hot Doggo")
         local content=tostring(o.Content or "")
-        if prefs.privacy then title="Frost notification"; content="Details hidden by Privacy Mode." end
+        if prefs.privacy then title="Hot Doggo notification"; content="Details hidden by Privacy Mode." end
         table.insert(prefs.notices,1,os.date("%H:%M:%S").." · "..title.." — "..content:sub(1,240))
         if #prefs.notices>30 then table.remove(prefs.notices) end
         if prefs.noticeView then prefs.noticeView:Set({Title="Recent notifications",Content=table.concat(prefs.notices,"\n")}) end
@@ -3559,8 +3559,8 @@ end
     local german={Farm="Farm",Pets="Haustiere",Shop="Shop",Dashboard="Übersicht",Rewards="Belohnungen",Tools="Werkzeuge",Configs="Profile",Settings="Einstellungen",Support="Hilfe",["Hide UI"]="Menü ausblenden",["Auto Farm Baby"]="Baby automatisch pflegen",["Auto Farm Pet"]="Haustier automatisch pflegen",["Hatch Eggs"]="Eier ausbrüten",["Search pets"]="Haustiere suchen",["UI colour"]="Menüfarbe",["Copy Problem Report"]="Fehlerbericht kopieren",["Save named config"]="Profil speichern",["Load named config"]="Profil laden",["Saved configs"]="Gespeicherte Profile"}
     german["Baby Farm"]=german["Auto Farm Baby"]; german["Pet Farm"]=german["Auto Farm Pet"]; german["Color Theme"]=german["UI colour"]
     rf:RegisterTranslations({de=german})
-    function Window:MiniStats(value) mini.Text=prefs.privacy and "Frost · Privacy Mode" or tostring(value or ""); mini.Visible=UI.miniEnabled==true and not self:IsVisible() and not perf.Visible end
-    function Window:PerformanceStats(value) if perf.Visible then perfText.Text=prefs.privacy and "Frost · Privacy Mode" or tostring(value) end end
+    function Window:MiniStats(value) mini.Text=prefs.privacy and "Hot Doggo · Privacy Mode" or tostring(value or ""); mini.Visible=UI.miniEnabled==true and not self:IsVisible() and not perf.Visible end
+    function Window:PerformanceStats(value) if perf.Visible then perfText.Text=prefs.privacy and "Hot Doggo · Privacy Mode" or tostring(value) end end
     function Window:SetPerformance(on)
         if on and not perf.Visible then
             renderingChanged=pcall(function() RunService:Set3dRenderingEnabled(false) end)
@@ -3658,7 +3658,7 @@ end
                 recordUse(self,o)
                 if o.Name=="Buy Amount" or o.Name=="Buy as many as I can afford" then
                     confirm("Confirm purchase","Review the selected item, amount and Bucks balance. Continue?",o.Callback)
-                elseif o.Name=="Stop script + close UI" then confirm("Close Frost?","This stops the script and closes the interface.",o.Callback)
+                elseif o.Name=="Stop script + close UI" then confirm("Close Hot Doggo?","This stops the script and closes the interface.",o.Callback)
                 else invoke(o.Callback) end
             end})
             return addRow(self,raw,name,o)
@@ -3958,7 +3958,7 @@ end
         settings:CreateSection("Privacy and notifications")
         prefs.sound=Instance.new("Sound"); prefs.sound.Name="PawifyNotification"; prefs.sound.SoundId="rbxasset://sounds/electronicpingshort.wav"; prefs.sound.Volume=.25; prefs.sound.Parent=overlay
         settings:CreateToggle({Name="Notification sounds",CurrentValue=false,Flag="RayNotificationSound",Callback=function(v) prefs.sounds=v end})
-        settings:CreateButton({Name="Test notification",Callback=function() Window:Notify({Title="Frost",Content="This is a local notification."}) end})
+        settings:CreateButton({Name="Test notification",Callback=function() Window:Notify({Title="Hot Doggo",Content="This is a local notification."}) end})
         settings:CreateToggle({Name="Privacy Mode",CurrentValue=false,Callback=function(v)
             prefs.privacy=v
             if v then
@@ -3966,7 +3966,7 @@ end
                 if rf.profile then rf.profile.Visible=false end
                 table.clear(prefs.notices)
                 if prefs.noticeView then prefs.noticeView:Set({Title="Recent notifications",Content="Hidden by Privacy Mode."}) end
-                mini.Text="Frost · Privacy Mode"; if perf.Visible then perfText.Text="Frost · Privacy Mode" end
+                mini.Text="Hot Doggo · Privacy Mode"; if perf.Visible then perfText.Text="Hot Doggo · Privacy Mode" end
             else
                 rf.settings.showProfile=prefs.oldProfile~=false
                 if rf.profile then rf.profile.Visible=rf.settings.showProfile end
@@ -3974,7 +3974,7 @@ end
             if rf.tabList then rf.tabList.Size=UDim2.new(1,0,1,rf.settings.showProfile and -rf.layout.footerHeight or 0) end
             applyView()
         end})
-        settings:CreateParagraph({Title="Privacy Mode",Content="Hides the profile, selected information panels and notification details in Frost. It does not hide Roblox itself or change webhook delivery."})
+        settings:CreateParagraph({Title="Privacy Mode",Content="Hides the profile, selected information panels and notification details in Hot Doggo. It does not hide Roblox itself or change webhook delivery."})
         support:CreateSection("Notification center")
         prefs.noticeView=support:CreateParagraph({Title="Recent notifications",Content="No notifications in this session."})
         support:CreateButton({Name="Clear notifications",Callback=function() table.clear(prefs.notices); prefs.noticeView:Set({Title="Recent notifications",Content="No notifications in this session."}) end})
@@ -3983,7 +3983,7 @@ end
             local hit=Instance.new("TextButton"); hit.Name="PawifyProfileDetails"; hit.Size=UDim2.fromScale(1,1); hit.BackgroundTransparency=1; hit.Text=""; hit.ZIndex=20; hit.Parent=rf.profile
             rf:Connect(hit.Activated,function()
                 if prefs.privacy then return end
-                rf:Popup({title="Frost profile",content=LP.DisplayName.." (@"..LP.Name..")\nAccount age: "..tostring(LP.AccountAge).." days\nFrost Rayfield V15",options={{text="Close"}}})
+                rf:Popup({title="Hot Doggo profile",content=LP.DisplayName.." (@"..LP.Name..")\nAccount age: "..tostring(LP.AccountAge).." days\nHot Doggo Rayfield V15",options={{text="Close"}}})
             end)
         end
         local lastTab=nil
@@ -4192,7 +4192,7 @@ TPets:CreateToggle({ Name = "Pen: eggs too (they hatch in there)", CurrentValue 
     Flag = "PenEggs", Callback = function(v) C.PenEggs = v end })
 
 TPets:CreateSection("Auto Neon / Mega")
-TPets:CreateParagraph({Title="Fusion warning",Content="A Neon uses four eligible Full Grown regular pets; a Mega uses four eligible Full Grown Neons. Fusion consumes those pets. Review your chosen species. Frost's protected marks are not a fusion lock."})
+TPets:CreateParagraph({Title="Fusion warning",Content="A Neon uses four eligible Full Grown regular pets; a Mega uses four eligible Full Grown Neons. Fusion consumes those pets. Review your chosen species. Hot Doggo's protected marks are not a fusion lock."})
 TPets:CreateToggle({ Name = "Auto Neon (4 Full Grown)", CurrentValue = false, Flag = "Neon",
     Callback = function(v) C.Neon = v end })
 TPets:CreateToggle({ Name = "Auto Mega (4 Full Grown Neon)", CurrentValue = false, Flag = "Mega",
@@ -4213,7 +4213,7 @@ TPets:CreateInput({Name="Search individual pets",CurrentValue="",Callback=functi
 TPets:CreateButton({Name="Toggle favorite",Callback=function() if UI.markPet then UI.markPet("favorites") end end})
 TPets:CreateButton({Name="Toggle protected pet",Callback=function() if UI.markPet then UI.markPet("protectedPets") end end})
 UI.MarkInfo=TPets:CreateParagraph({Title="Pet marks",Content="Loading…"})
-TPets:CreateParagraph({Title="Protection scope",Content="Frost excludes marked pets from its recycling and pet transfer tools. This is not a Roblox inventory lock and does not prevent manual trades, fusion or actions already submitted. Marks are saved locally when file access is available."})
+TPets:CreateParagraph({Title="Protection scope",Content="Hot Doggo excludes marked pets from its recycling and pet transfer tools. This is not a Roblox inventory lock and does not prevent manual trades, fusion or actions already submitted. Marks are saved locally when file access is available."})
 TPets:CreateSection("Pet recycling")
 TPets:CreateParagraph({Title="Important: real inventory changes",Content="Recycling removes pets. Review the Would release preview, rarity, age, version and keep-count settings. Do not enable automatic recycling unless you intend to release the selected pets."})
 TPets:CreateToggle({ Name = "Auto release pets", CurrentValue = false, Flag = "ReleaseAuto",
@@ -4323,7 +4323,7 @@ TTransfer:CreateParagraph({ Title = "How", Content =
     .. "Receiver: own a Mannequin, press the button above. Both in the same server." })
 
 TTransfer:CreateSection("Trade pets to a player")
-TTransfer:CreateParagraph({Title="Review before trading",Content="Check the recipient, selected species, version and quantity. Trades can remove pets from your inventory. Protected marks apply only to Frost's supported transfer and recycling checks, not manual trades."})
+TTransfer:CreateParagraph({Title="Review before trading",Content="Check the recipient, selected species, version and quantity. Trades can remove pets from your inventory. Protected marks apply only to Hot Doggo's supported transfer and recycling checks, not manual trades."})
 TTransfer:CreateInput({ Name = "Player", CurrentValue = "", PlaceholderText = "exact Roblox username",
     RemoveTextAfterFocusLost = false, Flag = "TradeTo", Callback = function(t) C.TradeTo = t end })
 UI.DTradeKind = TTransfer:CreateDropdown({ Name = "Pet", Options = {}, CurrentOption = {},
@@ -4391,7 +4391,7 @@ end
 local TSet = newTab("Settings", "settings-2")
 
 TSet:CreateSection("Appearance")
-TSet:CreateDropdown({Name="UI colour", Options={"Frost","Pink","Lavender","Cloud","Midnight","Graphite","Blue","Green","Red","DarkGreen","DarkRed","Cyan","Gold"}, CurrentOption={"Frost"}, MultipleOptions=false, Flag="Theme", Callback=function(o) Window.ModifyTheme(pawifyTheme(o[1] or "Frost")) end})
+TSet:CreateDropdown({Name="UI colour", Options={"Doggo","Pink","Lavender","Cloud","Midnight","Graphite","Blue","Green","Red","DarkGreen","DarkRed","Cyan","Gold"}, CurrentOption={"Doggo"}, MultipleOptions=false, Flag="Theme", Callback=function(o) Window.ModifyTheme(pawifyTheme(o[1] or "Doggo")) end})
 TSet:CreateDropdown({Name="UI font", Options=Window.FontNames, CurrentOption={"Gotham"}, MultipleOptions=false, Flag="UIFont", Callback=function(o) Window.SetFont(o[1] or "Gotham") end})
 TSet:CreateDropdown({Name="Text weight", Options={"Regular","Medium","Bold","Extra bold"}, CurrentOption={"Bold"}, MultipleOptions=false, Flag="UITextWeight", Callback=function(o) Window.SetWeight(o[1] or "Bold") end})
 TSet:CreateDropdown({Name="Text size", Options={"Normal","Large","Extra large"}, CurrentOption={"Large"}, MultipleOptions=false, Flag="UITextSize", Callback=function(o) Window.SetTextScale(({Normal=1,Large=1.15,["Extra large"]=1.3})[o[1] or "Large"] or 1.15) end})
@@ -4427,7 +4427,7 @@ do
     TSet:CreateParagraph({Title="Language",Content="English / Deutsch — category names and selected controls only. Game data and detailed settings remain in English."})
     local tab = newTab("Dashboard")
     tab:CreateSection("Getting started")
-    tab:CreateParagraph({Title="Welcome to Frost",Content="1. Open Pets to view your pet choices. 2. Open Farm to review controls. 3. Check Dashboard for session status. Use Settings for Advanced mode and Support to find features."})
+    tab:CreateParagraph({Title="Welcome to Hot Doggo",Content="1. Open Pets to view your pet choices. 2. Open Farm to review controls. 3. Check Dashboard for session status. Use Settings for Advanced mode and Support to find features."})
     tab:CreateSection("Session overview")
     UI.DOverview = tab:CreateParagraph({Title="Session overview",Content="Waiting for game data…"})
     UI.DPets = tab:CreateParagraph({Title="Pets and needs",Content="Loading…"})
@@ -4493,12 +4493,12 @@ configs:CreateToggle({ Name = "Save my settings for this account (restored at ev
     configs:CreateParagraph({Title="Local configs",Content="Saved only on this device. Automatic transfers and recycling are never activated by loading a config."})
     local support=newTab("Support")
     support:CreateSection("Getting help")
-    support:CreateParagraph({Title="Frost support",Content="For a UI problem, note the category, control, expected behavior and what actually happened. Include your device type and a screenshot if useful."})
+    support:CreateParagraph({Title="Hot Doggo support",Content="For a UI problem, note the category, control, expected behavior and what actually happened. Include your device type and a screenshot if useful."})
     support:CreateParagraph({Title="Before sharing a report",Content="Review copied reports for private information before sending them. Never share a Discord webhook URL, account password or authentication token."})
     support:CreateSection("Local diagnostics")
     UI.PLog=support:CreateParagraph({Title="Recent activity log",Content="—"})
     support:CreateButton({Name="Copy Problem Report",Callback=function()
-        local result={"Frost Pet Farm — local report", "Status: "..tostring(S.status), "Pet tasks: "..tostring(S.petDone), "Baby tasks: "..tostring(S.babyDone)}
+        local result={"Hot Doggo Scripts — local report", "Status: "..tostring(S.status), "Pet tasks: "..tostring(S.petDone), "Baby tasks: "..tostring(S.babyDone)}
         for i=math.min(120,#S.log),1,-1 do result[#result+1]=S.log[i] end
         for _,v in ipairs(UI.recent) do result[#result+1]=v end
         local report=table.concat(result,"\n")
@@ -4633,18 +4633,18 @@ configs:CreateToggle({ Name = "Save my settings for this account (restored at ev
             local req=(type(request)=="function" and request) or (type(http_request)=="function" and http_request)
                 or (type(syn)=="table" and syn.request) or (type(http)=="table" and http.request)
             if type(req)~="function" then self:show("HTTP requests are unavailable on this executor."); return false end
-            local title,fields="Frost Pet Farm",{}
+            local title,fields="Hot Doggo Scripts",{}
             local function field(name,value) fields[#fields+1]={name=name,value=tostring(value),inline=true} end
             if kind=="test" then
-                title="Frost Pet Farm — test notification"
+                title="Hot Doggo Scripts — test notification"
                 field("Connection","Your webhook received this test.")
             elseif kind=="alert" then
-                title="Frost Pet Farm — error alert"
+                title="Hot Doggo Scripts — error alert"
                 field("New client errors",number(self.errorCount-self.reportedErrors))
                 field("Details","Open Support > Copy Problem Report locally for details.")
             elseif kind=="activity" then
                 if not sample or not delta then return false end
-                title="Frost Pet Farm — live activity"
+                title="Hot Doggo Scripts — live activity"
                 for _,entry in ipairs(activityFields) do
                     local k,label=entry[1],entry[2]
                     if delta[k] then
@@ -4655,7 +4655,7 @@ configs:CreateToggle({ Name = "Save my settings for this account (restored at ev
                 if self.filters.bucks then field("Current Bucks balance","$"..number(sample.bucks)) end
                 if self.filters.potions then field("Age-Up Potions owned",number(sample.pots)) end
             else
-                title="Frost Pet Farm — session summary"
+                title="Hot Doggo Scripts — session summary"
                 local up=math.max(0,math.floor(os.clock()-S.start))
                 field("Runtime",string.format("%dh %02dm %02ds",math.floor(up/3600),math.floor(up/60)%60,up%60))
                 field("Farm",UI.paused and "Paused" or ((C.PetFarm or C.BabyFarm) and "Enabled" or "Off"))
@@ -4671,7 +4671,7 @@ configs:CreateToggle({ Name = "Save my settings for this account (restored at ev
             if self.includeName and kind~="test" then field("Roblox username",LP.Name) end
             if self.includePets and (kind=="summary" or kind=="activity") and self.petNames then field("Equipped pets",self.petNames:sub(1,900)) end
             local hs=game:GetService("HttpService")
-            local ok,body=pcall(hs.JSONEncode,hs,{username="Frost Pet Farm",allowed_mentions={parse={}},embeds={{title=title,color=10840794,fields=fields}}})
+            local ok,body=pcall(hs.JSONEncode,hs,{username="Hot Doggo Scripts",allowed_mentions={parse={}},embeds={{title=title,color=10840794,fields=fields}}})
             if not ok then self:show("Could not encode notification."); return false end
             local destination=self.url
             local errorSample=self.errorCount
@@ -9556,7 +9556,7 @@ local function renderStatus()
         UI.Budget:Set({Title="Purchase budget",Content=("Attempted Bucks shop purchases: $%s / %s\nTransfers, other currencies and direct game purchases are not included."):format(commas(UI.reservedBucks),UI.budget>0 and ("$"..commas(UI.budget)) or "unlimited")})
         UI.DSafety:Set({Title="Active features",Content=("Pet farm: %s | Baby farm: %s | Purchases: %s\nAuto payment: %s | Recycling: %s | Paused: %s"):format(tostring(C.PetFarm),tostring(C.BabyFarm),tostring(C.ShopAuto or C.AutoBuyEggs or C.AutoBuyFood or C.PrefBuy),tostring(C.PayAuto),tostring(C.ReleaseAuto),tostring(UI.paused))})
         Window:MiniStats(runFor.." | "..done.." tasks\n"..bigBucks.." | "..bigPots)
-        Window:PerformanceStats("Frost Pet Farm\n"..status.."\n"..runFor.." | "..done.." tasks\n"..bigBucks.."\n"..bigPots)
+        Window:PerformanceStats("Hot Doggo Scripts\n"..status.."\n"..runFor.." | "..done.." tasks\n"..bigBucks.."\n"..bigPots)
         UI.PNow:Set({ Title = "Status", Content = status })
         UI.PNeeds:Set({ Title = "Needs", Content = needsText })
         UI.PLog:Set({ Title = "Log", Content = logText })
