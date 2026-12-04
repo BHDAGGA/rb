@@ -3419,7 +3419,11 @@ ClassName~='ModuleScript'then ah(P,2)elseif R==H then ah(Q,2)end return F(R)end 
 for G,H in ai,x do r(F,H)end return F(E:GetChildren()[1])
 end
 
-    local okFont,baseFont=pcall(function() return Font.fromEnum(Enum.Font.Nunito) end)
+    local fontState={name="Nunito",scale=1.15,fonts={},order={}}
+    for _,pair in ipairs({{"Nunito","Nunito"},{"Fredoka","FredokaOne"},{"Josefin Sans","JosefinSans"},{"Gotham","GothamMedium"},{"Ubuntu","Ubuntu"},{"Builder Sans","BuilderSans"}}) do
+        local ok,f=pcall(function() return Font.fromEnum(Enum.Font[pair[2]]) end)
+        if ok and f then fontState.fonts[pair[1]]=f; table.insert(fontState.order,pair[1]) end
+    end
     local function rayTheme(c)
         local t={
             WindowColor=ColorSequence.new(c.Background), ElementGradient=ColorSequence.new(c.Surface),
@@ -3436,7 +3440,8 @@ end
             ElementTransparency=0.45, ElementStrokeTransparency=0.8, ElementStrokeHoverTransparency=0.3,
             ElementCornerRadius=UDim.new(0,14),
         }
-        if okFont and baseFont then
+        local baseFont=fontState.fonts[fontState.name] or fontState.fonts.Nunito
+        if baseFont then
             t.Font=Font.new(baseFont.Family,Enum.FontWeight.Medium)
             t.TitleFont=Font.new(baseFont.Family,Enum.FontWeight.Bold)
         end
@@ -3448,6 +3453,27 @@ end
         profile="@" .. LP.Name,theme=rayTheme(palette),sidebarLayout=true,locale="en",
         showName="Open UI",showIconOnly=true,configuration={autoSave=false,autoLoad=false}})
     rf.settings.welcomeToast=false
+    local function scaleText(o)
+        if o:IsA("TextLabel") or o:IsA("TextButton") or o:IsA("TextBox") then
+            local base=o:GetAttribute("fs0")
+            if not base then base=o.TextSize; o:SetAttribute("fs0",base) end
+            local n=math.max(8,math.floor(base*fontState.scale+.5))
+            if o.TextSize~=n then o.TextSize=n end
+        end
+    end
+    function Window.SetTextScale(v)
+        fontState.scale=v
+        local g=rf.screenGui
+        if g then for _,d in ipairs(g:GetDescendants()) do pcall(scaleText,d) end end
+    end
+    function Window.SetFont(name)
+        fontState.name=fontState.fonts[name] and name or "Nunito"
+        if prefs.basePalette then Window.ModifyTheme(prefs.basePalette) end
+    end
+    Window.FontNames=fontState.order
+    if rf.screenGui then
+        rf.screenGui.DescendantAdded:Connect(function(d) task.defer(function() pcall(scaleText,d) end) end)
+    end
     local tabs={}
     local tabOrder={Dashboard=1,Farm=2,Pets=3,Shop=4,Rewards=5,Event=6,Transfer=7,Teleport=8,Discord=9,Tools=10,Configs=11,Settings=12,Support=13,Favorites=14}
     local tabIcons={
@@ -3537,10 +3563,10 @@ end
         end
     end
     local view={mode="Simple", rows={}, sections={}, defaults={}, search=""}
-    local basicFlags={BabyFarm=true,PetFarm=true,HatchEggs=true,PetsOut=true,Pet1=true,Pet2=true,KindSearch=true,Theme=true,UILanguage=true,RayfieldSize=true,RayfieldTaskGoal=true,RayfieldGoalAlerts=true,MiniDashboard=true,SaveSettings=true,ShopSearch=true,ShopItem=true,ShopAmount=true,KeepBucks=true,SessionBudget=true,RayPetRarity=true,RayPetAge=true,RayPetVersion=true}
+    local basicFlags={UIFont=true,UITextSize=true,BabyFarm=true,PetFarm=true,HatchEggs=true,PetsOut=true,Pet1=true,Pet2=true,KindSearch=true,Theme=true,UILanguage=true,RayfieldSize=true,RayfieldTaskGoal=true,RayfieldGoalAlerts=true,MiniDashboard=true,SaveSettings=true,ShopSearch=true,ShopItem=true,ShopAmount=true,KeepBucks=true,SessionBudget=true,RayPetRarity=true,RayPetAge=true,RayPetVersion=true}
     local advancedSections={Needs=true,["Auto buy"]=true,["Pet recycling"]=true,["Travel settings"]=true,["Trade requests"]=true,["Live notification options"]=true,Other=true}
     local renamed={ ["Auto Farm Baby"]="Baby Farm",["Auto Farm Pet"]="Pet Farm",["Never do these needs"]="Skip Tasks",["Pause between actions"]="Task Delay",["Pets at once"]="Equipped Pet Slots",["Farm only these kinds (your pets — none = all)"]="Preferred Pet Species",["Pause new automatic farm work"]="Pause Farm",["Would release"]="Recycling Preview",["How many to hatch (0 = no limit)"]="Hatch Limit (0 = unlimited)",["Never spend below ($)"]="Minimum Bucks Balance",["Keep Amount of this item in stock"]="Maintain Item Stock",["Black Screen / Performance Mode"]="Performance Mode",["Live task and reward notifications"]="Live Reward Alerts",["Enable periodic Discord summaries"]="Discord Summaries",["UI colour"]="Color Theme" }
-    local hints={BabyFarm="Care for baby needs.",PetFarm="Care for equipped pet needs.",HatchEggs="Hatch eligible eggs.",PetsOut="Limited to slots supported by the game.",Pet1="Choose a pet or Auto.",Pet2="Requires a supported second pet slot.",Skip="Select needs to leave unfinished.",Delay="Time between worker actions.",SessionBudget="Limit attempted Bucks shop purchases.",Theme="Change the interface colors.",RayfieldSize="Choose a comfortable window size."}
+    local hints={UIFont="Pick the interface font.",UITextSize="Make interface text larger or smaller.",BabyFarm="Care for baby needs.",PetFarm="Care for equipped pet needs.",HatchEggs="Hatch eligible eggs.",PetsOut="Limited to slots supported by the game.",Pet1="Choose a pet or Auto.",Pet2="Requires a supported second pet slot.",Skip="Select needs to leave unfinished.",Delay="Time between worker actions.",SessionBudget="Limit attempted Bucks shop purchases.",Theme="Change the interface colors.",RayfieldSize="Choose a comfortable window size."}
     local function copyValue(v) return type(v)=="table" and table.clone(v) or v end
     local function displayName(n) return renamed[n] or n end
     local function applyView()
@@ -4348,6 +4374,8 @@ local TSet = newTab("Settings", "settings-2")
 
 TSet:CreateSection("Appearance")
 TSet:CreateDropdown({Name="UI colour", Options={"Frost","Pink","Lavender","Cloud","Midnight","Graphite","Blue","Green","Red","DarkGreen","DarkRed","Cyan","Gold"}, CurrentOption={"Frost"}, MultipleOptions=false, Flag="Theme", Callback=function(o) Window.ModifyTheme(pawifyTheme(o[1] or "Frost")) end})
+TSet:CreateDropdown({Name="UI font", Options=Window.FontNames, CurrentOption={"Nunito"}, MultipleOptions=false, Flag="UIFont", Callback=function(o) Window.SetFont(o[1] or "Nunito") end})
+TSet:CreateDropdown({Name="Text size", Options={"Normal","Large","Extra large"}, CurrentOption={"Large"}, MultipleOptions=false, Flag="UITextSize", Callback=function(o) Window.SetTextScale(({Normal=1,Large=1.15,["Extra large"]=1.3})[o[1] or "Large"] or 1.15) end})
 
 TSet:CreateSection("Other")
 TSet:CreateToggle({ Name = "Hide popups ($10 cheques, promos, age-up banner, party invites)", CurrentValue = true,
