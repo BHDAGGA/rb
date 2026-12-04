@@ -1,7 +1,7 @@
 --!nonstrict
 if not game:IsLoaded() then game.Loaded:Wait() end
 repeat task.wait() until game:GetService("Players").LocalPlayer
--- Pawify Pet Farm | Rayfield V15 interface
+-- Frost Pet Farm | Rayfield V15 interface
 --[====[
 Mozilla Public License Version 2.0
 ==================================
@@ -580,6 +580,7 @@ do
         Red = { "FFF0F1", "FFFAFA", "FAD8DE", "C24960", "642735", "A1707B", "E9B4C0" },
         DarkGreen = { "101E19", "1A2D24", "294335", "70C99A", "EAF8EE", "A0BEAD", "3B6150" },
         DarkRed = { "241317", "341D24", "4B2B35", "E56B80", "FFF0F3", "CEA3AF", "71414E" },
+        Frost = { "101013", "191719", "252124", "E04D5C", "F4F0F1", "AAA1A5", "493038" },
         Cyan = { "EAFBFF", "F8FEFF", "D5F2F9", "328BA8", "184B60", "597F8D", "A9DCE8" },
         Gold = { "FFF8E9", "FFFDFA", "F8E8C6", "A87523", "654819", "92794F", "E8D0A1" },
     }
@@ -3430,9 +3431,9 @@ end
             ToggleKnobOff=c.Muted, DropdownHighlight=c.Button, LiveAnimation=false,
         }
     end
-    local palette=pawifyTheme("Midnight")
+    local palette=pawifyTheme("Frost")
     local prefs={privacy=false,transparency=0,reduced=false,compact=false,sounds=false,remember=false,last="Dashboard",favorites={},recent={},recentFeatures={},notices={},accent=nil,basePalette=palette,ready=false}
-    local rf=loadLocalRayfield():CreateWindow({name="Pawify Pet Farm", subtitle="ItsWhiteSpray on discord",
+    local rf=loadLocalRayfield():CreateWindow({name="Frost Pet Farm",
         profile="@" .. LP.Name,theme=rayTheme(palette),sidebarLayout=true,locale="en",
         showName="Open UI",showIconOnly=true,configuration={autoSave=false,autoLoad=false}})
     rf.settings.welcomeToast=false
@@ -3467,7 +3468,7 @@ end
     local perf=Instance.new("Frame")
     perf.Name="Performance"; perf.Size=UDim2.fromScale(1,1); perf.BackgroundColor3=Color3.new(0,0,0); perf.Visible=false; perf.Parent=overlay
     local perfText=Instance.new("TextLabel")
-    perfText.BackgroundTransparency=1; perfText.TextColor3=Color3.new(1,1,1); perfText.Text="Pawify Pet Farm"
+    perfText.BackgroundTransparency=1; perfText.TextColor3=Color3.new(1,1,1); perfText.Text="Frost Pet Farm"
     perfText.TextWrapped=true; perfText.TextSize=18; perfText.Size=UDim2.fromScale(.8,.4); perfText.Position=UDim2.fromScale(.1,.2); perfText.Parent=perf
     local perfExit=Instance.new("TextButton")
     perfExit.Text="Restore display"; perfExit.Size=UDim2.fromOffset(180,44); perfExit.AnchorPoint=Vector2.new(.5,.5)
@@ -4335,7 +4336,7 @@ end
 local TSet = newTab("Settings", "settings-2")
 
 TSet:CreateSection("Appearance")
-TSet:CreateDropdown({Name="UI colour", Options={"Pink","Lavender","Cloud","Midnight","Graphite","Blue","Green","Red","DarkGreen","DarkRed","Cyan","Gold"}, CurrentOption={"Midnight"}, MultipleOptions=false, Flag="Theme", Callback=function(o) Window.ModifyTheme(pawifyTheme(o[1] or "Midnight")) end})
+TSet:CreateDropdown({Name="UI colour", Options={"Frost","Pink","Lavender","Cloud","Midnight","Graphite","Blue","Green","Red","DarkGreen","DarkRed","Cyan","Gold"}, CurrentOption={"Frost"}, MultipleOptions=false, Flag="Theme", Callback=function(o) Window.ModifyTheme(pawifyTheme(o[1] or "Midnight")) end})
 
 TSet:CreateSection("Other")
 TSet:CreateToggle({ Name = "Hide popups ($10 cheques, promos, age-up banner, party invites)", CurrentValue = true,
@@ -4434,12 +4435,12 @@ configs:CreateToggle({ Name = "Save my settings for this account (restored at ev
     configs:CreateParagraph({Title="Local configs",Content="Saved only on this device. Automatic transfers and recycling are never activated by loading a config."})
     local support=newTab("Support")
     support:CreateSection("Getting help")
-    support:CreateParagraph({Title="Pawify support",Content="For a UI problem, note the category, control, expected behavior and what actually happened. Include your device type and a screenshot if useful. For community information, see Discord."})
+    support:CreateParagraph({Title="Frost support",Content="For a UI problem, note the category, control, expected behavior and what actually happened. Include your device type and a screenshot if useful. For notification setup, open the Discord tab."})
     support:CreateParagraph({Title="Before sharing a report",Content="Review copied reports for private information before sending them. Never share a Discord webhook URL, account password or authentication token."})
     support:CreateSection("Local diagnostics")
     UI.PLog=support:CreateParagraph({Title="Recent activity log",Content="—"})
     support:CreateButton({Name="Copy Problem Report",Callback=function()
-        local result={"Pawify Pet Farm — local report", "Status: "..tostring(S.status), "Pet tasks: "..tostring(S.petDone), "Baby tasks: "..tostring(S.babyDone)}
+        local result={"Frost Pet Farm — local report", "Status: "..tostring(S.status), "Pet tasks: "..tostring(S.petDone), "Baby tasks: "..tostring(S.babyDone)}
         for i=math.min(120,#S.log),1,-1 do result[#result+1]=S.log[i] end
         for _,v in ipairs(UI.recent) do result[#result+1]=v end
         local report=table.concat(result,"\n")
@@ -4453,16 +4454,6 @@ configs:CreateToggle({ Name = "Save my settings for this account (restored at ev
         local discord=newTab("Discord")
         local W={url="",enabled=false,live=false,liveEpoch=0,liveBase=nil,interval=30,includeName=false,alerts=false,busy=false,lastSend=-math.huge,errorCount=0,reportedErrors=0,nextSummary=math.huge,nextAlert=0}
         UI.Webhook=W
-        discord:CreateSection("Pawify community")
-        discord:CreateParagraph({Title="Official Discord contact",Content="ItsWhiteSpray on discord"})
-        discord:CreateParagraph({Title="Official Pawify Discord server",Content="Join the community for support, announcements and updates.\nhttps://discord.gg/CCYMxjxBXt"})
-        discord:CreateButton({Name="Join Discord - Copy Invite",Callback=function()
-            local invite="https://discord.gg/CCYMxjxBXt"
-            local copy=setclipboard or toclipboard
-            if type(copy)=="function" and pcall(copy,invite) then
-                notify("Discord","Invite copied. Paste it into Safari or your browser to join.")
-            else notify("Discord","Open this invite in your browser: "..invite) end
-        end})
         discord:CreateSection("Your Discord notifications")
         discord:CreateParagraph({Title="How to set up a webhook",Content="1. In Discord, open a server and channel you manage.\n2. Open channel settings > Integrations > Webhooks (you may need Manage Webhooks permission).\n3. Create a webhook and copy its URL.\n4. Paste it below, press Send test message, then enable your preferred notifications.\nA server invite is not a webhook URL."})
         discord:CreateParagraph({Title="Privacy",Content="Optional. Sends session totals and opt-in live reward/activity updates only to your own Discord webhook. Your URL is kept in memory for this run, not saved in settings or configs. Keep the URL private. No developer destination, raw logs, inventory lists or account IDs are sent."})
@@ -4584,18 +4575,18 @@ configs:CreateToggle({ Name = "Save my settings for this account (restored at ev
             local req=(type(request)=="function" and request) or (type(http_request)=="function" and http_request)
                 or (type(syn)=="table" and syn.request) or (type(http)=="table" and http.request)
             if type(req)~="function" then self:show("HTTP requests are unavailable on this executor."); return false end
-            local title,fields="Pawify Pet Farm",{}
+            local title,fields="Frost Pet Farm",{}
             local function field(name,value) fields[#fields+1]={name=name,value=tostring(value),inline=true} end
             if kind=="test" then
-                title="Pawify Pet Farm — test notification"
+                title="Frost Pet Farm — test notification"
                 field("Connection","Your webhook received this test.")
             elseif kind=="alert" then
-                title="Pawify Pet Farm — error alert"
+                title="Frost Pet Farm — error alert"
                 field("New client errors",number(self.errorCount-self.reportedErrors))
                 field("Details","Open Support > Copy Problem Report locally for details.")
             elseif kind=="activity" then
                 if not sample or not delta then return false end
-                title="Pawify Pet Farm — live activity"
+                title="Frost Pet Farm — live activity"
                 for _,entry in ipairs(activityFields) do
                     local k,label=entry[1],entry[2]
                     if delta[k] then
@@ -4606,7 +4597,7 @@ configs:CreateToggle({ Name = "Save my settings for this account (restored at ev
                 if self.filters.bucks then field("Current Bucks balance","$"..number(sample.bucks)) end
                 if self.filters.potions then field("Age-Up Potions owned",number(sample.pots)) end
             else
-                title="Pawify Pet Farm — session summary"
+                title="Frost Pet Farm — session summary"
                 local up=math.max(0,math.floor(os.clock()-S.start))
                 field("Runtime",string.format("%dh %02dm %02ds",math.floor(up/3600),math.floor(up/60)%60,up%60))
                 field("Farm",UI.paused and "Paused" or ((C.PetFarm or C.BabyFarm) and "Enabled" or "Off"))
@@ -4622,7 +4613,7 @@ configs:CreateToggle({ Name = "Save my settings for this account (restored at ev
             if self.includeName and kind~="test" then field("Roblox username",LP.Name) end
             if self.includePets and (kind=="summary" or kind=="activity") and self.petNames then field("Equipped pets",self.petNames:sub(1,900)) end
             local hs=game:GetService("HttpService")
-            local ok,body=pcall(hs.JSONEncode,hs,{username="Pawify Pet Farm",allowed_mentions={parse={}},embeds={{title=title,color=10840794,fields=fields}}})
+            local ok,body=pcall(hs.JSONEncode,hs,{username="Frost Pet Farm",allowed_mentions={parse={}},embeds={{title=title,color=10840794,fields=fields}}})
             if not ok then self:show("Could not encode notification."); return false end
             local destination=self.url
             local errorSample=self.errorCount
@@ -9507,7 +9498,7 @@ local function renderStatus()
         UI.Budget:Set({Title="Purchase budget",Content=("Attempted Bucks shop purchases: $%s / %s\nTransfers, other currencies and direct game purchases are not included."):format(commas(UI.reservedBucks),UI.budget>0 and ("$"..commas(UI.budget)) or "unlimited")})
         UI.DSafety:Set({Title="Active features",Content=("Pet farm: %s | Baby farm: %s | Purchases: %s\nAuto payment: %s | Recycling: %s | Paused: %s"):format(tostring(C.PetFarm),tostring(C.BabyFarm),tostring(C.ShopAuto or C.AutoBuyEggs or C.AutoBuyFood or C.PrefBuy),tostring(C.PayAuto),tostring(C.ReleaseAuto),tostring(UI.paused))})
         Window:MiniStats(runFor.." | "..done.." tasks\n"..bigBucks.." | "..bigPots)
-        Window:PerformanceStats("Pawify Pet Farm\n"..status.."\n"..runFor.." | "..done.." tasks\n"..bigBucks.."\n"..bigPots)
+        Window:PerformanceStats("Frost Pet Farm\n"..status.."\n"..runFor.." | "..done.." tasks\n"..bigBucks.."\n"..bigPots)
         UI.PNow:Set({ Title = "Status", Content = status })
         UI.PNeeds:Set({ Title = "Needs", Content = needsText })
         UI.PLog:Set({ Title = "Log", Content = logText })
