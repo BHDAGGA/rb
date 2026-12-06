@@ -2123,12 +2123,32 @@ function ai.setRowCollapsed(c,d,e)if e.mode~='sidebar'or not c.topbarItem then r
 topbarItemTitle.Visible=not d end if c.topbarItemInitial then c.topbarItemInitial.Visible=d end local f=if d then 0 else
 e.rowPadding c.topbarItemContainer.Size=UDim2.new(1,-f,0,24)c.topbarItemContainer.Position=UDim2.new(0,f,0.5,0)c.
 topbarItemLayout.HorizontalAlignment=if d then Enum.HorizontalAlignment.Center else Enum.HorizontalAlignment.Left end
-function ai.applyVisual(c,d,e)local f={[c.topbarItem]={BackgroundTransparency=d.background},[c.topbarItemStroke]={
-Transparency=d.stroke}}if c.topbarItemIcon then f[c.topbarItemIcon]={ImageTransparency=d.content}end if c.
-topbarItemTitle then f[c.topbarItemTitle]={TextTransparency=d.content}end if c.topbarItemInitial then f[c.
-topbarItemInitial]={TextTransparency=d.content}end if c.topbarItemShadow and d.shadow then f[c.topbarItemShadow]={
-Transparency=d.shadow}end for g,h in f do if e then af.tweenService:Create(g,e,h):Play()else for i,j in h do g[i]=j end
-end end end return ai end)()end,[26]=function()local aa,ab,ac=a(26)local ad return(function(...)local ae={}ae.__index=ae
+function ai.applyVisual(c,d,e)
+local th=c.window.theme
+local kaw=th.TabKawaii and c.window.layout.mode=='sidebar' and d~=ai.states.sidebar.hidden
+local sel=d==ai.states.sidebar.selected
+local hov=d==ai.states.sidebar.hover
+local bg,st,ct=d.background,d.stroke,d.content
+if kaw then bg,st,ct=0,0,0 end
+local f={[c.topbarItem]={BackgroundTransparency=bg},[c.topbarItemStroke]={Transparency=st}}
+if c.topbarItemIcon then f[c.topbarItemIcon]={ImageTransparency=ct}end
+if c.topbarItemTitle then f[c.topbarItemTitle]={TextTransparency=ct}end
+if c.topbarItemInitial then f[c.topbarItemInitial]={TextTransparency=ct}end
+if c.topbarItemShadow and d.shadow then f[c.topbarItemShadow]={Transparency=if kaw then 1 else d.shadow}end
+if kaw then
+local tint=if sel then Color3.new(1,1,1)else th.TabColor
+if c.topbarItemIcon then f[c.topbarItemIcon].ImageColor3=tint end
+if c.topbarItemTitle then f[c.topbarItemTitle].TextColor3=tint end
+if c.topbarItemInitial then f[c.topbarItemInitial].TextColor3=tint end
+if c.topbarItemGradient then c.topbarItemGradient.Color=if sel then th.TabSelectedSeq elseif hov then th.TabHoverSeq else th.TabIdleSeq end
+local sc=if sel then th.TabSelectedStroke else th.TabIdleStroke
+if sc then c.topbarItemStroke.Color=sc end
+local kb=c.topbarItem:FindFirstChild('KBase')
+if kb then kb.BackgroundColor3=if sel then th.TabSelectedBase else th.TabIdleBase end
+end
+for g,h in f do if e then af.tweenService:Create(g,e,h):Play()else for i,j in h do g[i]=j end end end
+end
+return ai end)()end,[26]=function()local aa,ab,ac=a(26)local ad return(function(...)local ae={}ae.__index=ae
 ae.__type='Tag'local af=ab.Parent.Parent.utility local ag,ah,ai,aj,ak=ac(af.variables),ac(af.functions),ac(af.image),
 Color3.fromRGB(255,175,15),TweenInfo.new(0.25,Enum.EasingStyle.Quint,Enum.EasingDirection.Out)function ae.new(al,am)am=
 if typeof(am)=='table'then am else{}local b=setmetatable({window=assert(al,'Missing argument #1 (Window expected)'),text
@@ -3463,6 +3483,25 @@ end
             t.CornerRoundness=UDim.new(0,30)
             t.ToggleTrack=Color3.fromHex("C9B8E6")
         end
+        t.TabKawaii=(c.Kawaii==true)
+        if not c.Kawaii then t.CornerRoundness=UDim.new(0,20) end
+        if c.Kawaii then
+            local function seq(a,b2,m)
+                local pts={ColorSequenceKeypoint.new(0,a)}
+                if m then table.insert(pts,ColorSequenceKeypoint.new(0.55,m)) end
+                table.insert(pts,ColorSequenceKeypoint.new(1,b2))
+                return ColorSequence.new(pts)
+            end
+            local white=Color3.new(1,1,1)
+            t.TabIdleSeq=seq(Color3.fromHex("E6F9FD"),Color3.fromHex("C2C7F1"),Color3.fromHex("CDE8F8"))
+            t.TabHoverSeq=seq(Color3.fromHex("F4FEFF"),Color3.fromHex("D4D9F8"),Color3.fromHex("DFF2FC"))
+            t.TabSelectedSeq=seq(c.Accent:Lerp(white,0.38),c.Accent)
+            t.TabIdleStroke=Color3.fromHex("EAFBFF")
+            t.TabSelectedStroke=Color3.fromHex("FFE6F3")
+            t.TabIdleBase=Color3.fromHex("8DB0DC")
+            t.TabSelectedBase=c.Accent:Lerp(Color3.new(0,0,0),0.28)
+            t.TabStroke=ColorSequence.new(white)
+        end
         local entry=fontState.fonts[fontState.name] or fontState.fonts.Gotham or fontState.fonts.Nunito
         if entry then
             if entry.weights then
@@ -3659,9 +3698,57 @@ end
         outline(st1,2,starEdge); outline(st2,2,starEdge)
         pawVisible()
     end
+    -- glossy bubble sidebar buttons (Kawaii theme): taller pill, thick light outline, gloss strip, 3D base
+    local function styleTabs()
+        local on=rf.theme and rf.theme.TabKawaii==true and rf.layout and rf.layout.mode=="sidebar"
+        for _,t in ipairs(rf.tabs) do
+            local it=t.topbarItem
+            if it and not t.neglectSelector and t.topbarItemStroke then
+                if it:GetAttribute("kmode")~=on then
+                    local corner=it:FindFirstChildOfClass("UICorner")
+                    if it:GetAttribute("korig_h")==nil then
+                        it:SetAttribute("korig_h",it.Size.Y.Offset)
+                        if corner then it:SetAttribute("korig_r",corner.CornerRadius) end
+                        it:SetAttribute("korig_t",t.topbarItemStroke.Thickness)
+                        local base=newGui("Frame",it,{Name="KBase",BackgroundColor3=Color3.fromHex("8DB0DC"),
+                            Position=UDim2.new(0,0,0,4),Size=UDim2.fromScale(1,1),ZIndex=0,Active=false})
+                        roundIt(base,UDim.new(0.5,0))
+                        local gloss=newGui("Frame",it,{Name="KGloss",BackgroundColor3=Color3.new(1,1,1),BackgroundTransparency=0.5,
+                            Position=UDim2.new(0,14,0,4),Size=UDim2.new(1,-28,0.3,0),ZIndex=1,Active=false})
+                        roundIt(gloss,UDim.new(0.5,0))
+                    end
+                    local base,gloss=it:FindFirstChild("KBase"),it:FindFirstChild("KGloss")
+                    if base then base.Visible=on end
+                    if gloss then gloss.Visible=on end
+                    local h=on and 42 or it:GetAttribute("korig_h")
+                    it.Size=UDim2.new(it.Size.X.Scale,it.Size.X.Offset,0,h)
+                    if corner then corner.CornerRadius=on and UDim.new(0.5,0) or (it:GetAttribute("korig_r") or corner.CornerRadius) end
+                    t.topbarItemStroke.Thickness=on and 3 or (it:GetAttribute("korig_t") or 1)
+                    for _,o in ipairs({t.topbarItemIcon,t.topbarItemTitle,t.topbarItemInitial}) do
+                        if o then o.ZIndex=on and 8 or 3 end
+                    end
+                    it:SetAttribute("kmode",on)
+                    t:_applyVisual(rf.selectedTab==t and "selected" or "unselected")
+                end
+            end
+        end
+    end
+    function Window.RefreshTabs()
+        pcall(styleTabs)
+    end
+    task.spawn(function()
+        while not rf.unloaded do
+            pcall(styleTabs)
+            task.wait(1.2)
+        end
+    end)
     function Window.RefreshDecor()
         pcall(buildDecor)
         Window.SetPaws(pawState.mode)
+        task.delay(0.7,function() pcall(function()
+            for _,t in ipairs(rf.tabs) do if t.topbarItem then t.topbarItem:SetAttribute("kmode",nil) end end
+            styleTabs()
+        end) end)
     end
     function Window.SetDecor(v)
         decorState.on=(v~=false)
