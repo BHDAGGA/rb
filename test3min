@@ -604,7 +604,7 @@ end
 ------------------------------------------------------------------------------------------------
 -- NOTEWISE DARK GLASS GUI v2 (Crisp Vector PNG Icons, BuilderSans Typography & Smooth Animations)
 ------------------------------------------------------------------------------------------------
-do
+(function()
     local TweenService = game:GetService("TweenService")
     local UserInputService = game:GetService("UserInputService")
 
@@ -2308,7 +2308,7 @@ do
             end)
         end
     end))
-end
+end)()
 
 local function notify(title, text)
     ui(function() Window:Notify({Title=title, Content=tostring(text), Duration=4}) end)
