@@ -2116,8 +2116,7 @@ do
         local content = prefs.privacy and "Details hidden by Privacy Mode." or tostring(o.Content or "")
         table.insert(prefs.notices, 1, os.date("%H:%M:%S") .. " · " .. title .. " — " .. content:sub(1, 220))
         if #prefs.notices > 30 then table.remove(prefs.notices) end
-        if prefs.noticeView then prefs.noticeView:Set({ Title = "Recent notifications", Content = table.concat(prefs.notices, "
-") }) end
+        if prefs.noticeView then prefs.noticeView:Set({ Title = "Recent notifications", Content = table.concat(prefs.notices, "\n") }) end
 
         local card = mk("Frame", {
             Size = UDim2.fromOffset(295, 0), AutomaticSize = Enum.AutomaticSize.Y,
