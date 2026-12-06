@@ -570,6 +570,8 @@ local pawifyTheme, Window = nil, {}
 do
     local roles = { "Background", "Surface", "Button", "Accent", "Text", "Muted", "Stroke" }
     local presets = {
+        Ice = { "0F1B2E", "17283F", "223656", "7DD3FC", "EAF6FF", "8EA8C6", "2B4468" },
+        Aurora = { "0C1F24", "143037", "1D4650", "5EEAD4", "E8FFFA", "86B5B0", "245057" },
         Frost = { "212435", "2A2E44", "3A3F5C", "EC6FA5", "F4F5FB", "9CA2BF", "353A55" },
         Pink = { "FFF4FB", "FFFFFF", "FAE0F2", "C775B7", "664170", "96729C", "EBC9E7" },
         Lavender = { "F6F0FF", "FFFCFF", "E7DAFA", "9E7ED2", "5C417D", "8D79A5", "DAC8F2" },
@@ -585,7 +587,7 @@ do
         Gold = { "FFF8E9", "FFFDFA", "F8E8C6", "A87523", "654819", "92794F", "E8D0A1" },
     }
     function pawifyTheme(name)
-        local colors = presets[name] or presets.Frost
+        local colors = presets[name] or presets.Ice
         local result = {}
         for i, role in ipairs(roles) do result[role] = Color3.fromHex(colors[i]) end
         local a = result.Accent
@@ -3461,7 +3463,7 @@ end
         end
         return t
     end
-    local palette=pawifyTheme("Frost")
+    local palette=pawifyTheme("Ice")
     local prefs={privacy=false,transparency=0,reduced=false,compact=false,sounds=false,remember=false,last="Dashboard",favorites={},recent={},recentFeatures={},notices={},accent=nil,basePalette=palette,ready=false}
     local rf=loadLocalRayfield():CreateWindow({name="Frost Pet Farm", subtitle="Adopt Me · Auto Farm",
         profile="@" .. LP.Name,theme=rayTheme(palette),sidebarLayout=true,locale="en",
@@ -3489,6 +3491,60 @@ end
         if prefs.basePalette then Window.ModifyTheme(prefs.basePalette) end
     end
     Window.FontNames=fontState.order
+    -- cute paw-print pattern drawn with plain UI shapes (no external images, nothing to download)
+    local pawLevels={Off=1,Subtle=0.94,Normal=0.88,Bold=0.8}
+    local pawState={mode="Normal"}
+    local function pawVisible()
+        local h=rf.main and rf.main:FindFirstChild("PawPattern")
+        if h then h.Visible=(pawState.mode~="Off") and not rf.hidden and rf.main.AbsoluteSize.X>260 end
+    end
+    local function buildPaws()
+        local main=rf.main
+        if not main then return end
+        local old=main:FindFirstChild("PawPattern")
+        if old then old:Destroy() end
+        local tr=pawLevels[pawState.mode] or 0.88
+        local holder=Instance.new("Frame")
+        holder.Name="PawPattern"; holder.BackgroundTransparency=1; holder.BorderSizePixel=0
+        holder.Size=UDim2.fromScale(1,1); holder.ClipsDescendants=true; holder.ZIndex=0; holder.Active=false
+        local corner=Instance.new("UICorner"); corner.CornerRadius=(rf.theme and rf.theme.CornerRoundness) or UDim.new(0,18); corner.Parent=holder
+        local col=Color3.fromRGB(190,226,255)
+        local function blob(parent,cx,cy,w,h,rot)
+            local b=Instance.new("Frame")
+            b.AnchorPoint=Vector2.new(0.5,0.5); b.Position=UDim2.fromScale(cx,cy); b.Size=UDim2.fromScale(w,h)
+            b.Rotation=rot or 0; b.BackgroundColor3=col; b.BackgroundTransparency=tr; b.BorderSizePixel=0; b.Active=false
+            local c=Instance.new("UICorner"); c.CornerRadius=UDim.new(0.5,0); c.Parent=b
+            b.Parent=parent
+        end
+        local rng=Random.new(11)
+        local cols,rows=7,4
+        for r=0,rows-1 do
+            for c=0,cols-1 do
+                local f=Instance.new("Frame")
+                local size=rng:NextInteger(30,52)
+                f.BackgroundTransparency=1; f.BorderSizePixel=0; f.Active=false
+                f.AnchorPoint=Vector2.new(0.5,0.5)
+                f.Position=UDim2.fromScale((c+0.5+(r%2)*0.5+rng:NextNumber(-0.22,0.22))/cols,(r+0.5+rng:NextNumber(-0.2,0.2))/rows)
+                f.Size=UDim2.fromOffset(size,size); f.Rotation=rng:NextInteger(-40,40)
+                blob(f,0.5,0.7,0.56,0.46,0)
+                blob(f,0.13,0.43,0.2,0.28,-25)
+                blob(f,0.37,0.2,0.22,0.3,-8)
+                blob(f,0.63,0.2,0.22,0.3,8)
+                blob(f,0.87,0.43,0.2,0.28,25)
+                f.Parent=holder
+            end
+        end
+        holder.Parent=main
+        pawVisible()
+    end
+    function Window.SetPaws(mode)
+        pawState.mode=pawLevels[mode] and mode or "Normal"
+        buildPaws()
+    end
+    task.defer(function()
+        pcall(buildPaws)
+        if rf.main then rf.main:GetPropertyChangedSignal("AbsoluteSize"):Connect(function() pcall(pawVisible) end) end
+    end)
     if rf.screenGui then
         rf.screenGui.DescendantAdded:Connect(function(d) task.defer(function() pcall(scaleText,d) end) end)
     end
@@ -3581,10 +3637,10 @@ end
         end
     end
     local view={mode="Simple", rows={}, sections={}, defaults={}, search=""}
-    local basicFlags={UITextWeight=true,UIFont=true,UITextSize=true,BabyFarm=true,PetFarm=true,HatchEggs=true,PetsOut=true,Pet1=true,Pet2=true,KindSearch=true,Theme=true,UILanguage=true,RayfieldSize=true,RayfieldTaskGoal=true,RayfieldGoalAlerts=true,MiniDashboard=true,SaveSettings=true,ShopSearch=true,ShopItem=true,ShopAmount=true,KeepBucks=true,SessionBudget=true,RayPetRarity=true,RayPetAge=true,RayPetVersion=true}
+    local basicFlags={UIPaws=true,UITextWeight=true,UIFont=true,UITextSize=true,BabyFarm=true,PetFarm=true,HatchEggs=true,PetsOut=true,Pet1=true,Pet2=true,KindSearch=true,Theme=true,UILanguage=true,RayfieldSize=true,RayfieldTaskGoal=true,RayfieldGoalAlerts=true,MiniDashboard=true,SaveSettings=true,ShopSearch=true,ShopItem=true,ShopAmount=true,KeepBucks=true,SessionBudget=true,RayPetRarity=true,RayPetAge=true,RayPetVersion=true}
     local advancedSections={Needs=true,["Auto buy"]=true,["Pet recycling"]=true,["Travel settings"]=true,["Trade requests"]=true,["Live notification options"]=true,Other=true}
     local renamed={ ["Auto Farm Baby"]="Baby Farm",["Auto Farm Pet"]="Pet Farm",["Never do these needs"]="Skip Tasks",["Pause between actions"]="Task Delay",["Pets at once"]="Equipped Pet Slots",["Farm only these kinds (your pets — none = all)"]="Preferred Pet Species",["Pause new automatic farm work"]="Pause Farm",["Would release"]="Recycling Preview",["How many to hatch (0 = no limit)"]="Hatch Limit (0 = unlimited)",["Never spend below ($)"]="Minimum Bucks Balance",["Keep Amount of this item in stock"]="Maintain Item Stock",["Black Screen / Performance Mode"]="Performance Mode",["Live task and reward notifications"]="Live Reward Alerts",["Enable periodic Discord summaries"]="Discord Summaries",["UI colour"]="Color Theme" }
-    local hints={UITextWeight="How thick the interface text is.",UIFont="Pick the interface font.",UITextSize="Make interface text larger or smaller.",BabyFarm="Care for baby needs.",PetFarm="Care for equipped pet needs.",HatchEggs="Hatch eligible eggs.",PetsOut="Limited to slots supported by the game.",Pet1="Choose a pet or Auto.",Pet2="Requires a supported second pet slot.",Skip="Select needs to leave unfinished.",Delay="Time between worker actions.",SessionBudget="Limit attempted Bucks shop purchases.",Theme="Change the interface colors.",RayfieldSize="Choose a comfortable window size."}
+    local hints={UIPaws="Cute paw prints in the window background.",UITextWeight="How thick the interface text is.",UIFont="Pick the interface font.",UITextSize="Make interface text larger or smaller.",BabyFarm="Care for baby needs.",PetFarm="Care for equipped pet needs.",HatchEggs="Hatch eligible eggs.",PetsOut="Limited to slots supported by the game.",Pet1="Choose a pet or Auto.",Pet2="Requires a supported second pet slot.",Skip="Select needs to leave unfinished.",Delay="Time between worker actions.",SessionBudget="Limit attempted Bucks shop purchases.",Theme="Change the interface colors.",RayfieldSize="Choose a comfortable window size."}
     local function copyValue(v) return type(v)=="table" and table.clone(v) or v end
     local function displayName(n) return renamed[n] or n end
     local function applyView()
@@ -4391,7 +4447,8 @@ end
 local TSet = newTab("Settings", "settings-2")
 
 TSet:CreateSection("Appearance")
-TSet:CreateDropdown({Name="UI colour", Options={"Frost","Pink","Lavender","Cloud","Midnight","Graphite","Blue","Green","Red","DarkGreen","DarkRed","Cyan","Gold"}, CurrentOption={"Frost"}, MultipleOptions=false, Flag="Theme", Callback=function(o) Window.ModifyTheme(pawifyTheme(o[1] or "Frost")) end})
+TSet:CreateDropdown({Name="UI colour", Options={"Ice","Aurora","Frost","Pink","Lavender","Cloud","Midnight","Graphite","Blue","Green","Red","DarkGreen","DarkRed","Cyan","Gold"}, CurrentOption={"Ice"}, MultipleOptions=false, Flag="Theme", Callback=function(o) Window.ModifyTheme(pawifyTheme(o[1] or "Ice")) end})
+TSet:CreateDropdown({Name="Paw pattern", Options={"Off","Subtle","Normal","Bold"}, CurrentOption={"Normal"}, MultipleOptions=false, Flag="UIPaws", Callback=function(o) Window.SetPaws(o[1] or "Normal") end})
 TSet:CreateDropdown({Name="UI font", Options=Window.FontNames, CurrentOption={"Gotham"}, MultipleOptions=false, Flag="UIFont", Callback=function(o) Window.SetFont(o[1] or "Gotham") end})
 TSet:CreateDropdown({Name="Text weight", Options={"Regular","Medium","Bold","Extra bold"}, CurrentOption={"Bold"}, MultipleOptions=false, Flag="UITextWeight", Callback=function(o) Window.SetWeight(o[1] or "Bold") end})
 TSet:CreateDropdown({Name="Text size", Options={"Normal","Large","Extra large"}, CurrentOption={"Large"}, MultipleOptions=false, Flag="UITextSize", Callback=function(o) Window.SetTextScale(({Normal=1,Large=1.15,["Extra large"]=1.3})[o[1] or "Large"] or 1.15) end})
