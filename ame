@@ -3492,6 +3492,16 @@ end
     end
     Window.FontNames=fontState.order
     -- cute paw-print pattern drawn with plain UI shapes (no external images, nothing to download)
+    -- the window ScreenGui uses global layering, so every other element of the window is lifted
+    -- above the paw layer (ZIndex 1) once; paws then always sit under cards, text and buttons.
+    local function liftAbovePaws(d)
+        local m=rf.main
+        if m and d:IsA("GuiObject") and d~=m and not d:GetAttribute("zb") and d:IsDescendantOf(m)
+            and d.Name~="PawPattern" and not d:FindFirstAncestor("PawPattern") then
+            d:SetAttribute("zb",true)
+            d.ZIndex=d.ZIndex+2
+        end
+    end
     local pawLevels={Off=1,Subtle=0.94,Normal=0.88,Bold=0.8}
     local pawState={mode="Normal"}
     local function pawVisible()
@@ -3506,13 +3516,13 @@ end
         local tr=pawLevels[pawState.mode] or 0.88
         local holder=Instance.new("Frame")
         holder.Name="PawPattern"; holder.BackgroundTransparency=1; holder.BorderSizePixel=0
-        holder.Size=UDim2.fromScale(1,1); holder.ClipsDescendants=true; holder.ZIndex=0; holder.Active=false
+        holder.Size=UDim2.fromScale(1,1); holder.ClipsDescendants=true; holder.ZIndex=1; holder.Active=false
         local corner=Instance.new("UICorner"); corner.CornerRadius=(rf.theme and rf.theme.CornerRoundness) or UDim.new(0,18); corner.Parent=holder
         local col=Color3.fromRGB(190,226,255)
         local function blob(parent,cx,cy,w,h,rot)
             local b=Instance.new("Frame")
             b.AnchorPoint=Vector2.new(0.5,0.5); b.Position=UDim2.fromScale(cx,cy); b.Size=UDim2.fromScale(w,h)
-            b.Rotation=rot or 0; b.BackgroundColor3=col; b.BackgroundTransparency=tr; b.BorderSizePixel=0; b.Active=false
+            b.ZIndex=1; b.Rotation=rot or 0; b.BackgroundColor3=col; b.BackgroundTransparency=tr; b.BorderSizePixel=0; b.Active=false
             local c=Instance.new("UICorner"); c.CornerRadius=UDim.new(0.5,0); c.Parent=b
             b.Parent=parent
         end
@@ -3522,7 +3532,7 @@ end
             for c=0,cols-1 do
                 local f=Instance.new("Frame")
                 local size=rng:NextInteger(30,52)
-                f.BackgroundTransparency=1; f.BorderSizePixel=0; f.Active=false
+                f.ZIndex=1; f.BackgroundTransparency=1; f.BorderSizePixel=0; f.Active=false
                 f.AnchorPoint=Vector2.new(0.5,0.5)
                 f.Position=UDim2.fromScale((c+0.5+(r%2)*0.5+rng:NextNumber(-0.22,0.22))/cols,(r+0.5+rng:NextNumber(-0.2,0.2))/rows)
                 f.Size=UDim2.fromOffset(size,size); f.Rotation=rng:NextInteger(-40,40)
@@ -3542,6 +3552,12 @@ end
         buildPaws()
     end
     task.defer(function()
+        if rf.main then
+            for _,d in ipairs(rf.main:GetDescendants()) do pcall(liftAbovePaws,d) end
+        end
+        if rf.screenGui then
+            rf.screenGui.DescendantAdded:Connect(function(d) task.defer(function() pcall(liftAbovePaws,d) end) end)
+        end
         pcall(buildPaws)
         if rf.main then rf.main:GetPropertyChangedSignal("AbsoluteSize"):Connect(function() pcall(pawVisible) end) end
     end)
