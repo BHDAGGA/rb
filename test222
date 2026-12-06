@@ -632,17 +632,26 @@ do
         support = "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",
     }
 
-    -- Pure-Lua Base64 decoder -> writes custom PNGs to workspace and loads via getcustomasset
+    -- Robust Base64 decoder + flat-file PNG loader (works across PC & mobile executors)
     local CUSTOM_ICONS = {}
+    local iconLoadCount = 0
     do
+        local env = (type(getgenv) == "function" and getgenv()) or {}
+        local nativeDec = (type(crypt) == "table" and (crypt.base64decode or crypt.base64_decode))
+            or (type(env.crypt) == "table" and (env.crypt.base64decode or env.crypt.base64_decode))
+            or (type(base64_decode) == "function" and base64_decode)
+            or (type(env.base64_decode) == "function" and env.base64_decode)
+            or (type(syn) == "table" and type(syn.crypt) == "table" and type(syn.crypt.base64) == "table" and syn.crypt.base64.decode)
+
         local b64chars = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/"
         local b64map = {}
         for i = 1, #b64chars do b64map[b64chars:sub(i, i)] = i - 1 end
         local function b64dec(data)
-            local out = {}
-            local n = 0
-            local len = #data
-            local i = 1
+            if type(nativeDec) == "function" then
+                local ok, res = pcall(nativeDec, data)
+                if ok and type(res) == "string" and #res > 8 then return res end
+            end
+            local out, n, len, i = {}, 0, #data, 1
             while i <= len do
                 local a = b64map[data:sub(i, i)] or 0
                 local b = b64map[data:sub(i + 1, i + 1)] or 0
@@ -658,28 +667,29 @@ do
             end
             return table.concat(out)
         end
-        local gca = getcustomasset or (getgenv and getgenv().getcustomasset)
-        local wf = writefile or (getgenv and getgenv().writefile)
-        local isf = isfile or (getgenv and getgenv().isfile)
-        local isd = isfolder or (getgenv and getgenv().isfolder)
-        local mkd = makefolder or (getgenv and getgenv().makefolder)
+
+        local gca = (type(getcustomasset) == "function" and getcustomasset)
+            or (type(getsynasset) == "function" and getsynasset)
+            or (type(env.getcustomasset) == "function" and env.getcustomasset)
+            or (type(env.getsynasset) == "function" and env.getsynasset)
+        local wf = (type(writefile) == "function" and writefile)
+            or (type(env.writefile) == "function" and env.writefile)
+
         if type(gca) == "function" and type(wf) == "function" then
-            pcall(function()
-                if type(isd) == "function" and type(mkd) == "function" then
-                    if not isd("PawifyPetFarm") then mkd("PawifyPetFarm") end
-                    if not isd("PawifyPetFarm/kawaii_icons_v3") then mkd("PawifyPetFarm/kawaii_icons_v3") end
-                end
-                for k, b64 in pairs(ICON_B64) do
-                    local path = "PawifyPetFarm/kawaii_icons_v3/" .. k .. ".png"
-                    if not (type(isf) == "function" and isf(path)) then
-                        wf(path, b64dec(b64))
-                    end
+            for k, b64 in pairs(ICON_B64) do
+                pcall(function()
+                    local path = "kawaii_v4_" .. k .. ".png"
+                    wf(path, b64dec(b64))
                     local ok, asset = pcall(gca, path)
                     if ok and type(asset) == "string" and asset ~= "" then
                         CUSTOM_ICONS[k] = asset
+                        iconLoadCount += 1
                     end
-                end
-            end)
+                end)
+            end
+            log("Kawaii GUI: loaded " .. tostring(iconLoadCount) .. " custom PNG icons")
+        else
+            log("Kawaii GUI: executor missing writefile/getcustomasset — using fallback icons")
         end
     end
 
