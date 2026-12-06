@@ -570,6 +570,7 @@ local pawifyTheme, Window = nil, {}
 do
     local roles = { "Background", "Surface", "Button", "Accent", "Text", "Muted", "Stroke" }
     local presets = {
+        Frost = { "212435", "2A2E44", "3A3F5C", "EC6FA5", "F4F5FB", "9CA2BF", "353A55" },
         Pink = { "FFF4FB", "FFFFFF", "FAE0F2", "C775B7", "664170", "96729C", "EBC9E7" },
         Lavender = { "F6F0FF", "FFFCFF", "E7DAFA", "9E7ED2", "5C417D", "8D79A5", "DAC8F2" },
         Cloud = { "FFFBFE", "FFFFFF", "F7E7FA", "CC90CA", "644A74", "9D85AA", "EDDAF4" },
@@ -580,12 +581,11 @@ do
         Red = { "FFF0F1", "FFFAFA", "FAD8DE", "C24960", "642735", "A1707B", "E9B4C0" },
         DarkGreen = { "101E19", "1A2D24", "294335", "70C99A", "EAF8EE", "A0BEAD", "3B6150" },
         DarkRed = { "241317", "341D24", "4B2B35", "E56B80", "FFF0F3", "CEA3AF", "71414E" },
-        Frost = { "0D0D0F", "171416", "21191C", "E34B58", "F4F0F1", "9A8D91", "382329" },
         Cyan = { "EAFBFF", "F8FEFF", "D5F2F9", "328BA8", "184B60", "597F8D", "A9DCE8" },
         Gold = { "FFF8E9", "FFFDFA", "F8E8C6", "A87523", "654819", "92794F", "E8D0A1" },
     }
     function pawifyTheme(name)
-        local colors = presets[name] or presets.Midnight
+        local colors = presets[name] or presets.Frost
         local result = {}
         for i, role in ipairs(roles) do result[role] = Color3.fromHex(colors[i]) end
         local a = result.Accent
@@ -3419,24 +3419,79 @@ ClassName~='ModuleScript'then ah(P,2)elseif R==H then ah(Q,2)end return F(R)end 
 for G,H in ai,x do r(F,H)end return F(E:GetChildren()[1])
 end
 
+    -- families with several real weights: Gotham, Builder Sans, Ubuntu. Nunito/Fredoka have a single weight.
+    local fontState={name="Gotham",scale=1.15,weight="Bold",fonts={},order={}}
+    local titleWeight={Regular="Bold",Medium="Bold",Bold="Bold",["Extra bold"]="Extra bold"}
+    for _,def in ipairs({
+        {"Gotham","GothamMedium",{Regular="Regular",Medium="Medium",Bold="Bold",["Extra bold"]="Heavy"}},
+        {"Builder Sans","BuilderSans",{Regular="Regular",Medium="Medium",Bold="Bold",["Extra bold"]="ExtraBold"}},
+        {"Ubuntu","Ubuntu",{Regular="Regular",Medium="Medium",Bold="Bold",["Extra bold"]="Bold"}},
+        {"Fredoka","FredokaOne",nil},
+        {"Nunito","Nunito",nil},
+    }) do
+        local ok,f=pcall(function() return Font.fromEnum(Enum.Font[def[2]]) end)
+        if ok and f then fontState.fonts[def[1]]={font=f,weights=def[3]}; table.insert(fontState.order,def[1]) end
+    end
     local function rayTheme(c)
-        return {
+        local t={
             WindowColor=ColorSequence.new(c.Background), ElementGradient=ColorSequence.new(c.Surface),
             ElementStroke=c.Stroke, SurfaceStroke=c.Stroke, ElementStrokeGradient=ColorSequence.new(c.Stroke),
-            ElementStrokeHover=c.Accent, ContentColor=c.Text, TitlingColor=c.Text, ActionColor=c.Text,
+            ElementStrokeHover=c.Accent, ContentColor=c.Text, TitlingColor=c.Accent, ActionColor=c.Text,
             ElementTextHoverColor=c.Text, TabColor=c.Text, TabBackground=ColorSequence.new(c.Button),
-            TabStroke=ColorSequence.new(c.Stroke), AccentColor=c.Accent, AccentStroke=c.Accent,
-            StatBackground=c.Surface, FieldBackground=c.Button, PlaceholderColor=c.Muted,
-            SliderBackground=c.Button, SliderProgress=ColorSequence.new(c.Accent), ToggleTrack=c.Button,
-            ToggleKnobOff=c.Muted, DropdownHighlight=c.Button, LiveAnimation=false,
+            TabStroke=ColorSequence.new(c.Button), AccentColor=c.Accent, AccentStroke=c.Accent,
+            StatBackground=c.Surface, FieldBackground=c.Button, FieldTransparency=0, PlaceholderColor=c.Muted,
+            SliderBackground=c.Button, SliderBackgroundHover=c.Stroke, SliderProgress=ColorSequence.new(c.Accent),
+            SliderHandle=Color3.new(1,1,1),
+            ToggleTrack=c.Button, ToggleTrackTransparency=0, ToggleKnobOff=Color3.new(1,1,1), ToggleKnobOffTransparency=0,
+            DarkToggleOverlay=false, AccentGlow=1, DropdownHighlight=c.Button, LiveAnimation=false,
+            NeutralButton=c.Button, NeutralButtonHover=c.Stroke, NeutralButtonStroke=c.Button,
+            ElementTransparency=0.45, ElementStrokeTransparency=0.8, ElementStrokeHoverTransparency=0.3,
+            ElementCornerRadius=UDim.new(0,14),
         }
+        local entry=fontState.fonts[fontState.name] or fontState.fonts.Gotham or fontState.fonts.Nunito
+        if entry then
+            if entry.weights then
+                local body=entry.weights[fontState.weight] or entry.weights.Bold
+                local head=entry.weights[titleWeight[fontState.weight] or "Bold"] or body
+                t.Font=Font.new(entry.font.Family,Enum.FontWeight[body])
+                t.TitleFont=Font.new(entry.font.Family,Enum.FontWeight[head])
+            else
+                t.Font=entry.font; t.TitleFont=entry.font
+            end
+        end
+        return t
     end
     local palette=pawifyTheme("Frost")
     local prefs={privacy=false,transparency=0,reduced=false,compact=false,sounds=false,remember=false,last="Dashboard",favorites={},recent={},recentFeatures={},notices={},accent=nil,basePalette=palette,ready=false}
-    local rf=loadLocalRayfield():CreateWindow({name="Frost Pet Farm",
+    local rf=loadLocalRayfield():CreateWindow({name="Frost Pet Farm", subtitle="Adopt Me · Auto Farm",
         profile="@" .. LP.Name,theme=rayTheme(palette),sidebarLayout=true,locale="en",
         showName="Open UI",showIconOnly=true,configuration={autoSave=false,autoLoad=false}})
     rf.settings.welcomeToast=false
+    local function scaleText(o)
+        if o:IsA("TextLabel") or o:IsA("TextButton") or o:IsA("TextBox") then
+            local base=o:GetAttribute("fs0")
+            if not base then base=o.TextSize; o:SetAttribute("fs0",base) end
+            local n=math.max(8,math.floor(base*fontState.scale+.5))
+            if o.TextSize~=n then o.TextSize=n end
+        end
+    end
+    function Window.SetTextScale(v)
+        fontState.scale=v
+        local g=rf.screenGui
+        if g then for _,d in ipairs(g:GetDescendants()) do pcall(scaleText,d) end end
+    end
+    function Window.SetFont(name)
+        fontState.name=fontState.fonts[name] and name or "Gotham"
+        if prefs.basePalette then Window.ModifyTheme(prefs.basePalette) end
+    end
+    function Window.SetWeight(name)
+        fontState.weight=titleWeight[name] and name or "Bold"
+        if prefs.basePalette then Window.ModifyTheme(prefs.basePalette) end
+    end
+    Window.FontNames=fontState.order
+    if rf.screenGui then
+        rf.screenGui.DescendantAdded:Connect(function(d) task.defer(function() pcall(scaleText,d) end) end)
+    end
     local tabs={}
     local tabOrder={Dashboard=1,Farm=2,Pets=3,Shop=4,Rewards=5,Event=6,Transfer=7,Teleport=8,Discord=9,Tools=10,Configs=11,Settings=12,Support=13,Favorites=14}
     local tabIcons={
@@ -3482,9 +3537,9 @@ end
     end
     function Window:Notify(o)
         if rf.unloaded then return end
-        local title=tostring(o.Title or "Pawify")
+        local title=tostring(o.Title or "Frost")
         local content=tostring(o.Content or "")
-        if prefs.privacy then title="Pawify notification"; content="Details hidden by Privacy Mode." end
+        if prefs.privacy then title="Frost notification"; content="Details hidden by Privacy Mode." end
         table.insert(prefs.notices,1,os.date("%H:%M:%S").." · "..title.." — "..content:sub(1,240))
         if #prefs.notices>30 then table.remove(prefs.notices) end
         if prefs.noticeView then prefs.noticeView:Set({Title="Recent notifications",Content=table.concat(prefs.notices,"\n")}) end
@@ -3504,8 +3559,8 @@ end
     local german={Farm="Farm",Pets="Haustiere",Shop="Shop",Dashboard="Übersicht",Rewards="Belohnungen",Tools="Werkzeuge",Configs="Profile",Settings="Einstellungen",Support="Hilfe",["Hide UI"]="Menü ausblenden",["Auto Farm Baby"]="Baby automatisch pflegen",["Auto Farm Pet"]="Haustier automatisch pflegen",["Hatch Eggs"]="Eier ausbrüten",["Search pets"]="Haustiere suchen",["UI colour"]="Menüfarbe",["Copy Problem Report"]="Fehlerbericht kopieren",["Save named config"]="Profil speichern",["Load named config"]="Profil laden",["Saved configs"]="Gespeicherte Profile"}
     german["Baby Farm"]=german["Auto Farm Baby"]; german["Pet Farm"]=german["Auto Farm Pet"]; german["Color Theme"]=german["UI colour"]
     rf:RegisterTranslations({de=german})
-    function Window:MiniStats(value) mini.Text=prefs.privacy and "Pawify · Privacy Mode" or tostring(value or ""); mini.Visible=UI.miniEnabled==true and not self:IsVisible() and not perf.Visible end
-    function Window:PerformanceStats(value) if perf.Visible then perfText.Text=prefs.privacy and "Pawify · Privacy Mode" or tostring(value) end end
+    function Window:MiniStats(value) mini.Text=prefs.privacy and "Frost · Privacy Mode" or tostring(value or ""); mini.Visible=UI.miniEnabled==true and not self:IsVisible() and not perf.Visible end
+    function Window:PerformanceStats(value) if perf.Visible then perfText.Text=prefs.privacy and "Frost · Privacy Mode" or tostring(value) end end
     function Window:SetPerformance(on)
         if on and not perf.Visible then
             renderingChanged=pcall(function() RunService:Set3dRenderingEnabled(false) end)
@@ -3526,10 +3581,10 @@ end
         end
     end
     local view={mode="Simple", rows={}, sections={}, defaults={}, search=""}
-    local basicFlags={BabyFarm=true,PetFarm=true,HatchEggs=true,PetsOut=true,Pet1=true,Pet2=true,KindSearch=true,Theme=true,UILanguage=true,RayfieldSize=true,RayfieldTaskGoal=true,RayfieldGoalAlerts=true,MiniDashboard=true,SaveSettings=true,ShopSearch=true,ShopItem=true,ShopAmount=true,KeepBucks=true,SessionBudget=true,RayPetRarity=true,RayPetAge=true,RayPetVersion=true}
+    local basicFlags={UITextWeight=true,UIFont=true,UITextSize=true,BabyFarm=true,PetFarm=true,HatchEggs=true,PetsOut=true,Pet1=true,Pet2=true,KindSearch=true,Theme=true,UILanguage=true,RayfieldSize=true,RayfieldTaskGoal=true,RayfieldGoalAlerts=true,MiniDashboard=true,SaveSettings=true,ShopSearch=true,ShopItem=true,ShopAmount=true,KeepBucks=true,SessionBudget=true,RayPetRarity=true,RayPetAge=true,RayPetVersion=true}
     local advancedSections={Needs=true,["Auto buy"]=true,["Pet recycling"]=true,["Travel settings"]=true,["Trade requests"]=true,["Live notification options"]=true,Other=true}
     local renamed={ ["Auto Farm Baby"]="Baby Farm",["Auto Farm Pet"]="Pet Farm",["Never do these needs"]="Skip Tasks",["Pause between actions"]="Task Delay",["Pets at once"]="Equipped Pet Slots",["Farm only these kinds (your pets — none = all)"]="Preferred Pet Species",["Pause new automatic farm work"]="Pause Farm",["Would release"]="Recycling Preview",["How many to hatch (0 = no limit)"]="Hatch Limit (0 = unlimited)",["Never spend below ($)"]="Minimum Bucks Balance",["Keep Amount of this item in stock"]="Maintain Item Stock",["Black Screen / Performance Mode"]="Performance Mode",["Live task and reward notifications"]="Live Reward Alerts",["Enable periodic Discord summaries"]="Discord Summaries",["UI colour"]="Color Theme" }
-    local hints={BabyFarm="Care for baby needs.",PetFarm="Care for equipped pet needs.",HatchEggs="Hatch eligible eggs.",PetsOut="Limited to slots supported by the game.",Pet1="Choose a pet or Auto.",Pet2="Requires a supported second pet slot.",Skip="Select needs to leave unfinished.",Delay="Time between worker actions.",SessionBudget="Limit attempted Bucks shop purchases.",Theme="Change the interface colors.",RayfieldSize="Choose a comfortable window size."}
+    local hints={UITextWeight="How thick the interface text is.",UIFont="Pick the interface font.",UITextSize="Make interface text larger or smaller.",BabyFarm="Care for baby needs.",PetFarm="Care for equipped pet needs.",HatchEggs="Hatch eligible eggs.",PetsOut="Limited to slots supported by the game.",Pet1="Choose a pet or Auto.",Pet2="Requires a supported second pet slot.",Skip="Select needs to leave unfinished.",Delay="Time between worker actions.",SessionBudget="Limit attempted Bucks shop purchases.",Theme="Change the interface colors.",RayfieldSize="Choose a comfortable window size."}
     local function copyValue(v) return type(v)=="table" and table.clone(v) or v end
     local function displayName(n) return renamed[n] or n end
     local function applyView()
@@ -3603,7 +3658,7 @@ end
                 recordUse(self,o)
                 if o.Name=="Buy Amount" or o.Name=="Buy as many as I can afford" then
                     confirm("Confirm purchase","Review the selected item, amount and Bucks balance. Continue?",o.Callback)
-                elseif o.Name=="Stop script + close UI" then confirm("Close Pawify?","This stops the script and closes the interface.",o.Callback)
+                elseif o.Name=="Stop script + close UI" then confirm("Close Frost?","This stops the script and closes the interface.",o.Callback)
                 else invoke(o.Callback) end
             end})
             return addRow(self,raw,name,o)
@@ -3903,7 +3958,7 @@ end
         settings:CreateSection("Privacy and notifications")
         prefs.sound=Instance.new("Sound"); prefs.sound.Name="PawifyNotification"; prefs.sound.SoundId="rbxasset://sounds/electronicpingshort.wav"; prefs.sound.Volume=.25; prefs.sound.Parent=overlay
         settings:CreateToggle({Name="Notification sounds",CurrentValue=false,Flag="RayNotificationSound",Callback=function(v) prefs.sounds=v end})
-        settings:CreateButton({Name="Test notification",Callback=function() Window:Notify({Title="Pawify",Content="This is a local notification."}) end})
+        settings:CreateButton({Name="Test notification",Callback=function() Window:Notify({Title="Frost",Content="This is a local notification."}) end})
         settings:CreateToggle({Name="Privacy Mode",CurrentValue=false,Callback=function(v)
             prefs.privacy=v
             if v then
@@ -3911,7 +3966,7 @@ end
                 if rf.profile then rf.profile.Visible=false end
                 table.clear(prefs.notices)
                 if prefs.noticeView then prefs.noticeView:Set({Title="Recent notifications",Content="Hidden by Privacy Mode."}) end
-                mini.Text="Pawify · Privacy Mode"; if perf.Visible then perfText.Text="Pawify · Privacy Mode" end
+                mini.Text="Frost · Privacy Mode"; if perf.Visible then perfText.Text="Frost · Privacy Mode" end
             else
                 rf.settings.showProfile=prefs.oldProfile~=false
                 if rf.profile then rf.profile.Visible=rf.settings.showProfile end
@@ -3919,7 +3974,7 @@ end
             if rf.tabList then rf.tabList.Size=UDim2.new(1,0,1,rf.settings.showProfile and -rf.layout.footerHeight or 0) end
             applyView()
         end})
-        settings:CreateParagraph({Title="Privacy Mode",Content="Hides the profile, selected information panels and notification details in Pawify. It does not hide Roblox itself or change webhook delivery."})
+        settings:CreateParagraph({Title="Privacy Mode",Content="Hides the profile, selected information panels and notification details in Frost. It does not hide Roblox itself or change webhook delivery."})
         support:CreateSection("Notification center")
         prefs.noticeView=support:CreateParagraph({Title="Recent notifications",Content="No notifications in this session."})
         support:CreateButton({Name="Clear notifications",Callback=function() table.clear(prefs.notices); prefs.noticeView:Set({Title="Recent notifications",Content="No notifications in this session."}) end})
@@ -3928,7 +3983,7 @@ end
             local hit=Instance.new("TextButton"); hit.Name="PawifyProfileDetails"; hit.Size=UDim2.fromScale(1,1); hit.BackgroundTransparency=1; hit.Text=""; hit.ZIndex=20; hit.Parent=rf.profile
             rf:Connect(hit.Activated,function()
                 if prefs.privacy then return end
-                rf:Popup({title="Pawify profile",content=LP.DisplayName.." (@"..LP.Name..")\nAccount age: "..tostring(LP.AccountAge).." days\nPawify Rayfield V15",options={{text="Close"}}})
+                rf:Popup({title="Frost profile",content=LP.DisplayName.." (@"..LP.Name..")\nAccount age: "..tostring(LP.AccountAge).." days\nFrost Rayfield V15",options={{text="Close"}}})
             end)
         end
         local lastTab=nil
@@ -4137,7 +4192,7 @@ TPets:CreateToggle({ Name = "Pen: eggs too (they hatch in there)", CurrentValue 
     Flag = "PenEggs", Callback = function(v) C.PenEggs = v end })
 
 TPets:CreateSection("Auto Neon / Mega")
-TPets:CreateParagraph({Title="Fusion warning",Content="A Neon uses four eligible Full Grown regular pets; a Mega uses four eligible Full Grown Neons. Fusion consumes those pets. Review your chosen species. Pawify's protected marks are not a fusion lock."})
+TPets:CreateParagraph({Title="Fusion warning",Content="A Neon uses four eligible Full Grown regular pets; a Mega uses four eligible Full Grown Neons. Fusion consumes those pets. Review your chosen species. Frost's protected marks are not a fusion lock."})
 TPets:CreateToggle({ Name = "Auto Neon (4 Full Grown)", CurrentValue = false, Flag = "Neon",
     Callback = function(v) C.Neon = v end })
 TPets:CreateToggle({ Name = "Auto Mega (4 Full Grown Neon)", CurrentValue = false, Flag = "Mega",
@@ -4158,7 +4213,7 @@ TPets:CreateInput({Name="Search individual pets",CurrentValue="",Callback=functi
 TPets:CreateButton({Name="Toggle favorite",Callback=function() if UI.markPet then UI.markPet("favorites") end end})
 TPets:CreateButton({Name="Toggle protected pet",Callback=function() if UI.markPet then UI.markPet("protectedPets") end end})
 UI.MarkInfo=TPets:CreateParagraph({Title="Pet marks",Content="Loading…"})
-TPets:CreateParagraph({Title="Protection scope",Content="Pawify excludes marked pets from its recycling and pet transfer tools. This is not a Roblox inventory lock and does not prevent manual trades, fusion or actions already submitted. Marks are saved locally when file access is available."})
+TPets:CreateParagraph({Title="Protection scope",Content="Frost excludes marked pets from its recycling and pet transfer tools. This is not a Roblox inventory lock and does not prevent manual trades, fusion or actions already submitted. Marks are saved locally when file access is available."})
 TPets:CreateSection("Pet recycling")
 TPets:CreateParagraph({Title="Important: real inventory changes",Content="Recycling removes pets. Review the Would release preview, rarity, age, version and keep-count settings. Do not enable automatic recycling unless you intend to release the selected pets."})
 TPets:CreateToggle({ Name = "Auto release pets", CurrentValue = false, Flag = "ReleaseAuto",
@@ -4268,7 +4323,7 @@ TTransfer:CreateParagraph({ Title = "How", Content =
     .. "Receiver: own a Mannequin, press the button above. Both in the same server." })
 
 TTransfer:CreateSection("Trade pets to a player")
-TTransfer:CreateParagraph({Title="Review before trading",Content="Check the recipient, selected species, version and quantity. Trades can remove pets from your inventory. Protected marks apply only to Pawify's supported transfer and recycling checks, not manual trades."})
+TTransfer:CreateParagraph({Title="Review before trading",Content="Check the recipient, selected species, version and quantity. Trades can remove pets from your inventory. Protected marks apply only to Frost's supported transfer and recycling checks, not manual trades."})
 TTransfer:CreateInput({ Name = "Player", CurrentValue = "", PlaceholderText = "exact Roblox username",
     RemoveTextAfterFocusLost = false, Flag = "TradeTo", Callback = function(t) C.TradeTo = t end })
 UI.DTradeKind = TTransfer:CreateDropdown({ Name = "Pet", Options = {}, CurrentOption = {},
@@ -4336,7 +4391,10 @@ end
 local TSet = newTab("Settings", "settings-2")
 
 TSet:CreateSection("Appearance")
-TSet:CreateDropdown({Name="UI colour", Options={"Frost","Pink","Lavender","Cloud","Midnight","Graphite","Blue","Green","Red","DarkGreen","DarkRed","Cyan","Gold"}, CurrentOption={"Frost"}, MultipleOptions=false, Flag="Theme", Callback=function(o) Window.ModifyTheme(pawifyTheme(o[1] or "Midnight")) end})
+TSet:CreateDropdown({Name="UI colour", Options={"Frost","Pink","Lavender","Cloud","Midnight","Graphite","Blue","Green","Red","DarkGreen","DarkRed","Cyan","Gold"}, CurrentOption={"Frost"}, MultipleOptions=false, Flag="Theme", Callback=function(o) Window.ModifyTheme(pawifyTheme(o[1] or "Frost")) end})
+TSet:CreateDropdown({Name="UI font", Options=Window.FontNames, CurrentOption={"Gotham"}, MultipleOptions=false, Flag="UIFont", Callback=function(o) Window.SetFont(o[1] or "Gotham") end})
+TSet:CreateDropdown({Name="Text weight", Options={"Regular","Medium","Bold","Extra bold"}, CurrentOption={"Bold"}, MultipleOptions=false, Flag="UITextWeight", Callback=function(o) Window.SetWeight(o[1] or "Bold") end})
+TSet:CreateDropdown({Name="Text size", Options={"Normal","Large","Extra large"}, CurrentOption={"Large"}, MultipleOptions=false, Flag="UITextSize", Callback=function(o) Window.SetTextScale(({Normal=1,Large=1.15,["Extra large"]=1.3})[o[1] or "Large"] or 1.15) end})
 
 TSet:CreateSection("Other")
 TSet:CreateToggle({ Name = "Hide popups ($10 cheques, promos, age-up banner, party invites)", CurrentValue = true,
@@ -4369,7 +4427,7 @@ do
     TSet:CreateParagraph({Title="Language",Content="English / Deutsch — category names and selected controls only. Game data and detailed settings remain in English."})
     local tab = newTab("Dashboard")
     tab:CreateSection("Getting started")
-    tab:CreateParagraph({Title="Welcome to Pawify",Content="1. Open Pets to view your pet choices. 2. Open Farm to review controls. 3. Check Dashboard for session status. Use Settings for Advanced mode and Support to find features."})
+    tab:CreateParagraph({Title="Welcome to Frost",Content="1. Open Pets to view your pet choices. 2. Open Farm to review controls. 3. Check Dashboard for session status. Use Settings for Advanced mode and Support to find features."})
     tab:CreateSection("Session overview")
     UI.DOverview = tab:CreateParagraph({Title="Session overview",Content="Waiting for game data…"})
     UI.DPets = tab:CreateParagraph({Title="Pets and needs",Content="Loading…"})
@@ -4435,7 +4493,7 @@ configs:CreateToggle({ Name = "Save my settings for this account (restored at ev
     configs:CreateParagraph({Title="Local configs",Content="Saved only on this device. Automatic transfers and recycling are never activated by loading a config."})
     local support=newTab("Support")
     support:CreateSection("Getting help")
-    support:CreateParagraph({Title="Frost support",Content="For a UI problem, note the category, control, expected behavior and what actually happened. Include your device type and a screenshot if useful. For notification setup, open the Discord tab."})
+    support:CreateParagraph({Title="Frost support",Content="For a UI problem, note the category, control, expected behavior and what actually happened. Include your device type and a screenshot if useful."})
     support:CreateParagraph({Title="Before sharing a report",Content="Review copied reports for private information before sending them. Never share a Discord webhook URL, account password or authentication token."})
     support:CreateSection("Local diagnostics")
     UI.PLog=support:CreateParagraph({Title="Recent activity log",Content="—"})
@@ -4454,7 +4512,7 @@ configs:CreateToggle({ Name = "Save my settings for this account (restored at ev
         local discord=newTab("Discord")
         local W={url="",enabled=false,live=false,liveEpoch=0,liveBase=nil,interval=30,includeName=false,alerts=false,busy=false,lastSend=-math.huge,errorCount=0,reportedErrors=0,nextSummary=math.huge,nextAlert=0}
         UI.Webhook=W
-        discord:CreateSection("Your Discord notifications")
+        discord:CreateSection("Discord notifications")
         discord:CreateParagraph({Title="How to set up a webhook",Content="1. In Discord, open a server and channel you manage.\n2. Open channel settings > Integrations > Webhooks (you may need Manage Webhooks permission).\n3. Create a webhook and copy its URL.\n4. Paste it below, press Send test message, then enable your preferred notifications.\nA server invite is not a webhook URL."})
         discord:CreateParagraph({Title="Privacy",Content="Optional. Sends session totals and opt-in live reward/activity updates only to your own Discord webhook. Your URL is kept in memory for this run, not saved in settings or configs. Keep the URL private. No developer destination, raw logs, inventory lists or account IDs are sent."})
         W.status=discord:CreateParagraph({Title="Webhook status",Content="Off — enter your own webhook URL."})
