@@ -3447,7 +3447,7 @@ end
             ToggleTrack=c.Button, ToggleTrackTransparency=0, ToggleKnobOff=Color3.new(1,1,1), ToggleKnobOffTransparency=0,
             DarkToggleOverlay=false, AccentGlow=1, DropdownHighlight=c.Button, LiveAnimation=false,
             NeutralButton=c.Button, NeutralButtonHover=c.Stroke, NeutralButtonStroke=c.Button,
-            ElementTransparency=0.45, ElementStrokeTransparency=0.8, ElementStrokeHoverTransparency=0.3,
+            ElementTransparency=0.04, ElementStrokeTransparency=0.8, ElementStrokeHoverTransparency=0.3,
             ElementCornerRadius=UDim.new(0,14),
         }
         local entry=fontState.fonts[fontState.name] or fontState.fonts.Gotham or fontState.fonts.Nunito
