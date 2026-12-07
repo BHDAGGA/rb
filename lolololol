@@ -1,7 +1,7 @@
 --!nonstrict
 if not game:IsLoaded() then game.Loaded:Wait() end
 repeat task.wait() until game:GetService("Players").LocalPlayer
--- Frost Pet Farm | Soft Dark Glassmorphism V12 interface
+-- Frost Pet Farm | Soft Dark Glassmorphism V13 interface
 --[====[
 Mozilla Public License Version 2.0
 ==================================
@@ -602,7 +602,7 @@ do
     end
 end
 ------------------------------------------------------------------------------------------------
--- SOFT DARK GLASSMORPHISM GUI v12 (Concept-Matched Frosted Glass Edition)
+-- SOFT DARK GLASSMORPHISM GUI v13 (Clean Rounded Corners + Resizable Scale)
 ------------------------------------------------------------------------------------------------
 do
     local function initSoftDarkGlassGUI()
@@ -937,12 +937,16 @@ do
             }),
         }, outerStroke)
 
+        U.resizing = false
         U.uiScale = mk("UIScale", { Scale = 0.01 }, U.main)
-        local function targetScale()
+        local function baseFitScale()
             local cam = Workspace.CurrentCamera
             if not cam then return 1 end
             local vp = cam.ViewportSize
-            return math.clamp(math.min(1, (vp.X - 36) / U.baseW, (vp.Y - 46) / U.baseH) * prefs.sizeFactor, 0.55, 1.15)
+            return math.min(1, (vp.X - 36) / U.baseW, (vp.Y - 46) / U.baseH)
+        end
+        local function targetScale()
+            return math.clamp(baseFitScale() * prefs.sizeFactor, 0.45, 1.65)
         end
         local function fitViewport(popIn)
             local t = targetScale()
@@ -957,16 +961,40 @@ do
         end
         fitViewport(true)
         track(RunService.Heartbeat:Connect(function()
-            if U.unloaded or U.animatingWin or U.hidden then return end
+            if U.unloaded or U.animatingWin or U.hidden or U.resizing then return end
             local t = targetScale()
             if math.abs(U.uiScale.Scale - t) > 0.015 then U.uiScale.Scale = t end
         end))
 
-        -- 1. Far-left Icon Rail (width = 52px)
+        -- Helper: non-overlapping partial rounded background so NO sharp corners poke past U.main's 18px radius
+        local R = 18
+        local function makeClippedBg(parent, mode, col, tr, z)
+            if mode == "left" then
+                local clip = mk("Frame", { BackgroundTransparency = 1, ClipsDescendants = true, Position = UDim2.new(0, 0, 0, 0), Size = UDim2.new(0, R, 1, 0), ZIndex = z }, parent)
+                local rounded = mk("Frame", { BackgroundColor3 = col, BackgroundTransparency = tr, Position = UDim2.new(0, 0, 0, 0), Size = UDim2.new(0, R * 2 + 4, 1, 0), ZIndex = z }, clip)
+                rnd(rounded, R)
+                mk("Frame", { BackgroundColor3 = col, BackgroundTransparency = tr, Position = UDim2.fromOffset(R, 0), Size = UDim2.new(1, -R, 1, 0), ZIndex = z }, parent)
+            elseif mode == "tr" then
+                mk("Frame", { BackgroundColor3 = col, BackgroundTransparency = tr, Position = UDim2.new(0, 0, 0, 0), Size = UDim2.new(1, -R, 1, 0), ZIndex = z }, parent)
+                local clip = mk("Frame", { BackgroundTransparency = 1, ClipsDescendants = true, Position = UDim2.new(1, -R, 0, 0), Size = UDim2.fromOffset(R, R), ZIndex = z }, parent)
+                local rounded = mk("Frame", { BackgroundColor3 = col, BackgroundTransparency = tr, Position = UDim2.fromOffset(-R, 0), Size = UDim2.fromOffset(R * 2, R * 2), ZIndex = z }, clip)
+                rnd(rounded, R)
+                mk("Frame", { BackgroundColor3 = col, BackgroundTransparency = tr, Position = UDim2.new(1, -R, 0, R), Size = UDim2.new(0, R, 1, -R), ZIndex = z }, parent)
+            elseif mode == "br" then
+                mk("Frame", { BackgroundColor3 = col, BackgroundTransparency = tr, Position = UDim2.new(0, 0, 0, 0), Size = UDim2.new(1, -R, 1, 0), ZIndex = z }, parent)
+                mk("Frame", { BackgroundColor3 = col, BackgroundTransparency = tr, Position = UDim2.new(1, -R, 0, 0), Size = UDim2.new(0, R, 1, -R), ZIndex = z }, parent)
+                local clip = mk("Frame", { BackgroundTransparency = 1, ClipsDescendants = true, Position = UDim2.new(1, -R, 1, -R), Size = UDim2.fromOffset(R, R), ZIndex = z }, parent)
+                local rounded = mk("Frame", { BackgroundColor3 = col, BackgroundTransparency = tr, Position = UDim2.fromOffset(-R, -R), Size = UDim2.fromOffset(R * 2, R * 2), ZIndex = z }, clip)
+                rnd(rounded, R)
+            end
+        end
+
+        -- 1. Far-left Icon Rail (width = 52px, top-left & bottom-left rounded cleanly)
         U.rail = mk("Frame", {
             Name = "IconRail", Size = UDim2.new(0, 52, 1, 0),
-            BackgroundColor3 = U.G.railBg, BackgroundTransparency = 0.12, ZIndex = 15,
+            BackgroundTransparency = 1, ZIndex = 15,
         }, U.main)
+        makeClippedBg(U.rail, "left", U.G.railBg, 0.12, 15)
         mk("Frame", {
             Position = UDim2.new(1, -1, 0, 0), Size = UDim2.new(0, 1, 1, 0),
             BackgroundColor3 = U.G.divider, BackgroundTransparency = 0.55, ZIndex = 16,
@@ -1011,11 +1039,12 @@ do
             if ok and img and avatarImg.Parent then avatarImg.Image = img end
         end)
 
-        -- 2. Frosted Top Header Strip (right of rail, clean - and x buttons only)
+        -- 2. Frosted Top Header Strip (right of rail, top-right corner rounded cleanly)
         local header = mk("Frame", {
             Name = "Header", Position = UDim2.fromOffset(52, 0), Size = UDim2.new(1, -52, 0, 38),
-            BackgroundColor3 = U.G.headerBg, BackgroundTransparency = 0.28, ZIndex = 20,
+            BackgroundTransparency = 1, ZIndex = 20,
         }, U.main)
+        makeClippedBg(header, "tr", U.G.headerBg, 0.28, 20)
         makeDraggable(header, U.main)
         mk("Frame", {
             Position = UDim2.new(0, 0, 1, -1), Size = UDim2.new(1, 0, 0, 1),
@@ -1057,11 +1086,75 @@ do
         local moreDiv = mk("Frame", { BackgroundTransparency = 1, Size = UDim2.new(1, 0, 0, 22), LayoutOrder = 6, ZIndex = 17 }, U.tabScroll)
         mk("Frame", { Position = UDim2.new(0, 6, 0.5, 0), Size = UDim2.new(1, -12, 0, 1), BackgroundColor3 = U.G.divider, BackgroundTransparency = 0.55, ZIndex = 17 }, moreDiv)
 
-        -- 4. Darker Recessed Right Workspace Panel
+        -- 4. Darker Recessed Right Workspace Panel (bottom-right corner rounded cleanly)
         local workPanel = mk("Frame", {
             Name = "WorkspacePanel", Position = UDim2.fromOffset(218, 38), Size = UDim2.new(1, -218, 1, -38),
-            BackgroundColor3 = U.G.workBg, BackgroundTransparency = 0.08, ZIndex = 14,
+            BackgroundTransparency = 1, ZIndex = 14,
         }, U.main)
+        makeClippedBg(workPanel, "br", U.G.workBg, 0.08, 14)
+
+        -- Bottom-Right Corner Resize Grip (scales entire GUI + all inner elements proportionally)
+        local resizeGrip = mk("TextButton", {
+            Name = "ResizeGrip", Text = "", AutoButtonColor = false,
+            Size = UDim2.fromOffset(22, 22), Position = UDim2.new(1, -2, 1, -2), AnchorPoint = Vector2.new(1, 1),
+            BackgroundTransparency = 1, ZIndex = 40,
+        }, U.main)
+        local gripLine1 = mk("Frame", {
+            AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromOffset(13, 13),
+            Size = UDim2.fromOffset(11, 1.6), Rotation = -45,
+            BackgroundColor3 = U.G.sub, BackgroundTransparency = 0.45, ZIndex = 41,
+        }, resizeGrip)
+        rnd(gripLine1, 1)
+        local gripLine2 = mk("Frame", {
+            AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromOffset(15.5, 15.5),
+            Size = UDim2.fromOffset(6, 1.6), Rotation = -45,
+            BackgroundColor3 = U.G.sub, BackgroundTransparency = 0.45, ZIndex = 41,
+        }, resizeGrip)
+        rnd(gripLine2, 1)
+
+        do
+            local startMouse, startScale, startPos = Vector2.zero, 1, UDim2.new()
+            track(resizeGrip.MouseEnter:Connect(function()
+                tween(gripLine1, 0.14, { BackgroundColor3 = U.G.accent, BackgroundTransparency = 0.1 })
+                tween(gripLine2, 0.14, { BackgroundColor3 = U.G.accent, BackgroundTransparency = 0.1 })
+            end))
+            track(resizeGrip.MouseLeave:Connect(function()
+                if not U.resizing then
+                    tween(gripLine1, 0.14, { BackgroundColor3 = U.G.sub, BackgroundTransparency = 0.45 })
+                    tween(gripLine2, 0.14, { BackgroundColor3 = U.G.sub, BackgroundTransparency = 0.45 })
+                end
+            end))
+            track(resizeGrip.InputBegan:Connect(function(inp)
+                if inp.UserInputType == Enum.UserInputType.MouseButton1 or inp.UserInputType == Enum.UserInputType.Touch then
+                    U.resizing = true
+                    startMouse = inp.Position
+                    startScale = U.uiScale.Scale
+                    startPos = U.main.Position
+                    tween(gripLine1, 0.1, { BackgroundColor3 = U.G.accent, BackgroundTransparency = 0 })
+                    tween(gripLine2, 0.1, { BackgroundColor3 = U.G.accent, BackgroundTransparency = 0 })
+                end
+            end))
+            track(UserInputService.InputChanged:Connect(function(inp)
+                if not U.resizing then return end
+                if inp.UserInputType == Enum.UserInputType.MouseMovement or inp.UserInputType == Enum.UserInputType.Touch then
+                    local dx = inp.Position.X - startMouse.X
+                    local dy = inp.Position.Y - startMouse.Y
+                    local newScale = math.clamp(startScale + ((dx / U.baseW) + (dy / U.baseH)) * 0.5, 0.45, 1.65)
+                    U.uiScale.Scale = newScale
+                    prefs.sizeFactor = newScale / math.max(0.1, baseFitScale())
+                    local dW = U.baseW * (newScale - startScale)
+                    local dH = U.baseH * (newScale - startScale)
+                    U.main.Position = UDim2.new(startPos.X.Scale, startPos.X.Offset + dW * 0.5, startPos.Y.Scale, startPos.Y.Offset + dH * 0.5)
+                end
+            end))
+            track(UserInputService.InputEnded:Connect(function(inp)
+                if U.resizing and (inp.UserInputType == Enum.UserInputType.MouseButton1 or inp.UserInputType == Enum.UserInputType.Touch) then
+                    U.resizing = false
+                    tween(gripLine1, 0.16, { BackgroundColor3 = U.G.sub, BackgroundTransparency = 0.45 })
+                    tween(gripLine2, 0.16, { BackgroundColor3 = U.G.sub, BackgroundTransparency = 0.45 })
+                end
+            end))
+        end
 
         U.contentWrap = mk("Frame", {
             Name = "ContentWrap", Position = UDim2.fromOffset(0, 12), Size = UDim2.new(1, 0, 1, -66),
