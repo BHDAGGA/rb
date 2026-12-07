@@ -1,7 +1,7 @@
 --!nonstrict
 if not game:IsLoaded() then game.Loaded:Wait() end
 repeat task.wait() until game:GetService("Players").LocalPlayer
--- Frost Pet Farm | Soft Dark Glassmorphism V11 interface
+-- Frost Pet Farm | Soft Dark Glassmorphism V12 interface
 --[====[
 Mozilla Public License Version 2.0
 ==================================
@@ -602,7 +602,7 @@ do
     end
 end
 ------------------------------------------------------------------------------------------------
--- SOFT DARK GLASSMORPHISM GUI (Frost Pet Farm — Unified Drop-In UI)
+-- SOFT DARK GLASSMORPHISM GUI v12 (Concept-Matched Frosted Glass Edition)
 ------------------------------------------------------------------------------------------------
 do
     local function initSoftDarkGlassGUI()
@@ -658,35 +658,43 @@ do
         local prefs = {
             privacy = false, transparency = 0, reduced = false, sounds = false,
             remember = false, last = "Dashboard", favorites = {}, recent = {},
-            notices = {}, accent = Color3.fromHex("A6E3A1"), secondary = Color3.fromHex("CBA6F7"),
+            notices = {}, accent = Color3.fromHex("A3F7BF"), secondary = Color3.fromHex("C7A4FF"),
             basePalette = pawifyTheme("Midnight"), sizeFactor = 1,
         }
         U.prefs = prefs
 
+        -- Concept-matched Soft Dark Glassmorphism palette
         local function glassColors()
-            local mint = prefs.accent or Color3.fromHex("A6E3A1")
-            local lav  = prefs.secondary or Color3.fromHex("CBA6F7")
+            local mint = prefs.accent or Color3.fromHex("A3F7BF")
+            local lav  = prefs.secondary or Color3.fromHex("C7A4FF")
             return {
-                bgMain    = Color3.fromHex("181825"),
-                bgMainBot = Color3.fromHex("1E1E2E"),
-                rail      = Color3.fromHex("141521"),
-                sidebar   = Color3.fromHex("1C1E2E"),
-                card      = Color3.fromHex("222436"),
-                cardHover = Color3.fromHex("2B2E46"),
-                inputBg   = Color3.fromHex("181A28"),
-                divider   = Color3.fromHex("363A54"),
-                text      = Color3.fromHex("F4F6FF"),
-                sub       = Color3.fromHex("A6ADC8"),
-                accent    = mint,
-                accentTxt = Color3.fromHex("141B16"),
-                secondary = lav,
-                toggleOff = Color3.fromHex("31354E"),
-                stroke    = Color3.fromHex("7F87B2"),
+                shellTop    = Color3.fromHex("363B54"),
+                shellBot    = Color3.fromHex("23273A"),
+                headerBg    = Color3.fromHex("3B405C"),
+                railBg      = Color3.fromHex("222538"),
+                sidebarBg   = Color3.fromHex("323750"),
+                workBg      = Color3.fromHex("1C1F30"),
+                cardBg      = Color3.fromHex("23273B"),
+                cardHover   = Color3.fromHex("2E334D"),
+                tabActive1  = Color3.fromHex("5A6084"),
+                tabActive2  = Color3.fromHex("44496A"),
+                inputBg     = Color3.fromHex("191C2B"),
+                divider     = Color3.fromHex("686E99"),
+                cardStroke  = Color3.fromHex("7A7FB8"),
+                tabStroke   = Color3.fromHex("B7ACF2"),
+                text        = Color3.fromHex("F4F6FF"),
+                sub         = Color3.fromHex("AEB5D4"),
+                accent      = mint,
+                accent2     = Color3.fromHex("86EFAC"),
+                accentTxt   = Color3.fromHex("111D16"),
+                secondary   = lav,
+                toggleOff   = Color3.fromHex("343954"),
+                statusGreen = Color3.fromHex("6EE7B7"),
             }
         end
         U.G = glassColors()
         U.unloaded, U.hidden, U.animatingWin = false, false, false
-        U.baseW, U.baseH = 780, 500
+        U.baseW, U.baseH = 710, 428
 
         local host = LP:WaitForChild("PlayerGui")
         for _, oldName in ipairs({ "PawifyKawaiiGUI", "PawifyRayfieldOverlay", "PawifyNoteWiseGUI", "FrostGlassGUI" }) do
@@ -722,8 +730,8 @@ do
         local function rnd(parent, r) return mk("UICorner", { CornerRadius = UDim.new(0, r or 12) }, parent) end
         local function stk(parent, th, col, tr)
             return mk("UIStroke", {
-                Thickness = th or 1, Color = col or U.G.stroke,
-                Transparency = tr or 0.62, ApplyStrokeMode = Enum.ApplyStrokeMode.Border,
+                Thickness = th or 1.15, Color = col or U.G.cardStroke,
+                Transparency = tr or 0.38, ApplyStrokeMode = Enum.ApplyStrokeMode.Border,
             }, parent)
         end
         local function tween(obj, t, props, style, dir)
@@ -736,8 +744,11 @@ do
             tw:Play()
             return tw
         end
+        local function escRich(str)
+            return tostring(str or ""):gsub("&", "&amp;"):gsub("<", "&lt;"):gsub(">", "&gt;")
+        end
 
-        -- Crisp vector icons built from Roblox UI primitives (works on all executors)
+        -- Crisp minimal vector icons matching the concept
         local function addIcon(parent, key, sz, col, z)
             local color = col or U.G.sub
             local canvas = mk("Frame", {
@@ -750,7 +761,7 @@ do
                     Position = UDim2.fromScale(x, y), Size = UDim2.fromScale(w, h), ZIndex = z or 20,
                 }, canvas)
                 if rad then mk("UICorner", { CornerRadius = UDim.new(1, 0) }, f) end
-                if not fill then mk("UIStroke", { Color = color, Thickness = th or 1.4 }, f) end
+                if not fill then mk("UIStroke", { Color = color, Thickness = th or 1.35 }, f) end
                 return f
             end
             local function line(x, y, w, h, rot)
@@ -764,46 +775,71 @@ do
             end
             local function dot(x, y, d) return shape(x, y, d, d, true, color) end
 
-            if key == "dashboard" then
+            if key == "logo" then
+                local outer = mk("Frame", {
+                    AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5),
+                    Size = UDim2.fromScale(0.76, 0.76), Rotation = 15,
+                    BackgroundColor3 = Color3.fromHex("D7DCFF"), ZIndex = z or 20,
+                }, canvas)
+                mk("UICorner", { CornerRadius = UDim.new(0, 3) }, outer)
+                mk("Frame", {
+                    AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5),
+                    Size = UDim2.fromScale(0.32, 0.32),
+                    BackgroundColor3 = U.G.railBg, ZIndex = (z or 20) + 1,
+                }, outer)
+            elseif key == "dashboard_solid" then
                 for r = 0, 1 do
                     for c = 0, 1 do
-                        shape(0.12 + c * 0.44, 0.12 + r * 0.44, 0.30, 0.30, false, (r == 0 and c == 0) and color or nil, 1.4)
+                        local sq = mk("Frame", {
+                            Position = UDim2.fromScale(0.10 + c * 0.45, 0.10 + r * 0.45),
+                            Size = UDim2.fromScale(0.35, 0.35),
+                            BackgroundColor3 = color, ZIndex = z or 20,
+                        }, canvas)
+                        mk("UICorner", { CornerRadius = UDim.new(0, 2) }, sq)
+                    end
+                end
+            elseif key == "dashboard" then
+                for r = 0, 1 do
+                    for c = 0, 1 do
+                        local sq = shape(0.12 + c * 0.44, 0.12 + r * 0.44, 0.32, 0.32, false, nil, 1.3)
+                        mk("UICorner", { CornerRadius = UDim.new(0, 2) }, sq)
                     end
                 end
             elseif key == "farm" then
-                shape(0.15, 0.15, 0.70, 0.70, true, nil, 1.5)
-                shape(0.34, 0.34, 0.32, 0.32, true, nil, 1.3)
-                dot(0.44, 0.44, 0.12)
+                shape(0.10, 0.24, 0.80, 0.52, true, nil, 1.35)
+                dot(0.26, 0.43, 0.14); dot(0.60, 0.43, 0.14)
             elseif key == "neon" then
-                local d = shape(0.22, 0.22, 0.56, 0.56, false, nil, 1.5)
+                local d = shape(0.22, 0.22, 0.56, 0.56, false, nil, 1.35)
                 d.Rotation = 45
-                dot(0.43, 0.43, 0.14)
-            elseif key == "pets" then
-                dot(0.16, 0.16, 0.20); dot(0.42, 0.08, 0.20); dot(0.68, 0.16, 0.20)
-                shape(0.20, 0.40, 0.60, 0.46, true, color)
+                line(0.5, 0.5, 0.52, 0.08, 0)
             elseif key == "safety" then
-                shape(0.20, 0.12, 0.60, 0.76, false, nil, 1.5)
-                line(0.5, 0.38, 0.09, 0.32, 0); line(0.5, 0.54, 0.30, 0.09, 0)
+                shape(0.30, 0.10, 0.40, 0.40, true, nil, 1.35)
+                shape(0.14, 0.56, 0.72, 0.34, true, nil, 1.35)
             elseif key == "settings" then
-                shape(0.22, 0.22, 0.56, 0.56, true, nil, 1.6)
-                shape(0.40, 0.40, 0.20, 0.20, true, nil, 1.3)
+                shape(0.20, 0.20, 0.60, 0.60, true, nil, 1.45)
+                shape(0.38, 0.38, 0.24, 0.24, true, nil, 1.25)
             elseif key == "shop" then
-                shape(0.14, 0.32, 0.72, 0.54, false, nil, 1.5)
+                shape(0.14, 0.32, 0.72, 0.54, false, nil, 1.35)
                 line(0.5, 0.20, 0.32, 0.08, -50); line(0.5, 0.20, 0.32, 0.08, 50)
             elseif key == "teleport" then
-                shape(0.24, 0.12, 0.52, 0.52, true, nil, 1.5)
+                shape(0.24, 0.12, 0.52, 0.52, true, nil, 1.35)
                 dot(0.43, 0.31, 0.14)
                 line(0.5, 0.78, 0.34, 0.09, 0)
+            elseif key == "cube" then
+                local b = shape(0.18, 0.18, 0.64, 0.64, false, nil, 1.3)
+                mk("UICorner", { CornerRadius = UDim.new(0, 3) }, b)
+                line(0.5, 0.5, 0.58, 0.08, 30)
             elseif key == "minimize" then
-                line(0.5, 0.5, 0.65, 0.10, 0)
+                line(0.5, 0.52, 0.66, 0.09, 0)
             elseif key == "expand" then
-                shape(0.20, 0.20, 0.60, 0.60, false, nil, 1.5)
+                shape(0.20, 0.20, 0.60, 0.60, false, nil, 1.4)
             elseif key == "close" then
-                line(0.5, 0.5, 0.70, 0.09, 45); line(0.5, 0.5, 0.70, 0.09, -45)
+                line(0.5, 0.5, 0.72, 0.09, 45); line(0.5, 0.5, 0.72, 0.09, -45)
             elseif key == "chevron" then
-                line(0.38, 0.48, 0.36, 0.09, 45); line(0.62, 0.48, 0.36, 0.09, -45)
+                line(0.36, 0.50, 0.38, 0.10, 45); line(0.64, 0.50, 0.38, 0.10, -45)
             else
-                shape(0.22, 0.22, 0.56, 0.56, false, nil, 1.4)
+                local b = shape(0.22, 0.22, 0.56, 0.56, false, nil, 1.3)
+                mk("UICorner", { CornerRadius = UDim.new(0, 3) }, b)
             end
             return canvas
         end
@@ -836,10 +872,10 @@ do
         -- Mini dashboard & Performance overlay
         U.mini = mk("TextLabel", {
             Name = "MiniDashboard", Size = UDim2.fromOffset(245, 50), Position = UDim2.new(0, 16, 1, -66),
-            BackgroundColor3 = U.G.bgMain, BackgroundTransparency = 0.14, TextColor3 = U.G.text, TextWrapped = true,
+            BackgroundColor3 = U.G.workBg, BackgroundTransparency = 0.14, TextColor3 = U.G.text, TextWrapped = true,
             FontFace = getFont(false), TextSize = 12, Visible = false, ZIndex = 40,
         }, sg)
-        rnd(U.mini, 12); stk(U.mini, 1.1, U.G.stroke, 0.45)
+        rnd(U.mini, 12); stk(U.mini, 1.15, U.G.cardStroke, 0.35)
 
         U.perf = mk("Frame", { Name = "Performance", Size = UDim2.fromScale(1, 1), BackgroundColor3 = Color3.new(0, 0, 0), Visible = false, ZIndex = 90 }, sg)
         U.perfText = mk("TextLabel", {
@@ -856,14 +892,14 @@ do
 
         -- Floating Mini-Widget (shown when window is minimized/hidden)
         U.floatBtn = mk("TextButton", {
-            Name = "OpenPill", Text = "", Size = UDim2.fromOffset(196, 42),
+            Name = "OpenPill", Text = "", Size = UDim2.fromOffset(198, 42),
             Position = UDim2.new(1, -20, 0, 20), AnchorPoint = Vector2.new(1, 0),
-            BackgroundColor3 = U.G.bgMain, BackgroundTransparency = 0.14, Visible = false, AutoButtonColor = false, ZIndex = 80,
+            BackgroundColor3 = U.G.workBg, BackgroundTransparency = 0.14, Visible = false, AutoButtonColor = false, ZIndex = 80,
         }, sg)
-        rnd(U.floatBtn, 12); U.floatStroke = stk(U.floatBtn, 1.2, U.G.accent, 0.38)
+        rnd(U.floatBtn, 12); U.floatStroke = stk(U.floatBtn, 1.3, U.G.accent, 0.30)
         U.floatDot = mk("Frame", {
             Size = UDim2.fromOffset(9, 9), Position = UDim2.new(0, 12, 0.5, 0), AnchorPoint = Vector2.new(0, 0.5),
-            BackgroundColor3 = U.G.accent, ZIndex = 81,
+            BackgroundColor3 = U.G.statusGreen, ZIndex = 81,
         }, U.floatBtn)
         rnd(U.floatDot, 5)
         U.floatLbl = mk("TextLabel", {
@@ -878,22 +914,35 @@ do
         rnd(miniExpBox, 7); addIcon(miniExpBox, "expand", 11, U.G.text, 82)
         makeDraggable(U.floatBtn, U.floatBtn, function() Window:SetVisible(true) end)
 
-        -- Main Window (Soft Dark Glassmorphism)
+        -- ============================================================================
+        -- MAIN WINDOW SHELL (Iridescent Mint-Lavender Border + Frosted Glass Layers)
+        -- ============================================================================
         U.main = mk("Frame", {
             Name = "MainWindow", Size = UDim2.fromOffset(U.baseW, U.baseH),
             Position = UDim2.fromScale(0.5, 0.5), AnchorPoint = Vector2.new(0.5, 0.5),
-            BackgroundColor3 = U.G.bgMain, BackgroundTransparency = 0.12, ClipsDescendants = true, ZIndex = 10,
+            BackgroundColor3 = U.G.shellBot, BackgroundTransparency = 0.14, ClipsDescendants = true, ZIndex = 10,
         }, sg)
         rnd(U.main, 18)
-        mk("UIGradient", { Color = ColorSequence.new(U.G.bgMainBot, U.G.bgMain), Rotation = 135 }, U.main)
-        stk(U.main, 1.4, U.G.stroke, 0.38)
+        mk("UIGradient", { Color = ColorSequence.new(U.G.shellTop, U.G.shellBot), Rotation = 125 }, U.main)
+        local outerStroke = mk("UIStroke", {
+            Thickness = 1.9, Color = Color3.new(1, 1, 1), Transparency = 0.18,
+            ApplyStrokeMode = Enum.ApplyStrokeMode.Border,
+        }, U.main)
+        mk("UIGradient", {
+            Rotation = 135,
+            Color = ColorSequence.new({
+                ColorSequenceKeypoint.new(0,   Color3.fromHex("B5F8D0")),
+                ColorSequenceKeypoint.new(0.5, Color3.fromHex("C9B6FF")),
+                ColorSequenceKeypoint.new(1,   Color3.fromHex("A3F7BF")),
+            }),
+        }, outerStroke)
 
         U.uiScale = mk("UIScale", { Scale = 0.01 }, U.main)
         local function targetScale()
             local cam = Workspace.CurrentCamera
             if not cam then return 1 end
             local vp = cam.ViewportSize
-            return math.clamp(math.min(1, (vp.X - 36) / U.baseW, (vp.Y - 46) / U.baseH) * prefs.sizeFactor, 0.55, 1.12)
+            return math.clamp(math.min(1, (vp.X - 36) / U.baseW, (vp.Y - 46) / U.baseH) * prefs.sizeFactor, 0.55, 1.15)
         end
         local function fitViewport(popIn)
             local t = targetScale()
@@ -913,38 +962,46 @@ do
             if math.abs(U.uiScale.Scale - t) > 0.015 then U.uiScale.Scale = t end
         end))
 
-        -- 1. Far-left Icon Rail + Live Player Avatar
+        -- 1. Far-left Icon Rail (width = 52px)
         U.rail = mk("Frame", {
-            Name = "IconRail", Size = UDim2.new(0, 56, 1, 0),
-            BackgroundColor3 = U.G.rail, BackgroundTransparency = 0.20, ZIndex = 15,
+            Name = "IconRail", Size = UDim2.new(0, 52, 1, 0),
+            BackgroundColor3 = U.G.railBg, BackgroundTransparency = 0.12, ZIndex = 15,
         }, U.main)
-        local brandBox = mk("Frame", {
-            Size = UDim2.fromOffset(36, 36), Position = UDim2.fromOffset(10, 14),
-            BackgroundColor3 = U.G.card, BackgroundTransparency = 0.15, ZIndex = 16,
+        mk("Frame", {
+            Position = UDim2.new(1, -1, 0, 0), Size = UDim2.new(0, 1, 1, 0),
+            BackgroundColor3 = U.G.divider, BackgroundTransparency = 0.55, ZIndex = 16,
         }, U.rail)
-        rnd(brandBox, 10); stk(brandBox, 1, U.G.secondary, 0.50)
-        addIcon(brandBox, "pets", 18, U.G.secondary, 17)
 
-        -- Quick icon shortcuts on rail (Dashboard, Farm, Pets, Settings)
+        local brandBox = mk("Frame", {
+            Size = UDim2.fromOffset(32, 32), Position = UDim2.fromOffset(10, 14),
+            BackgroundTransparency = 1, ZIndex = 16,
+        }, U.rail)
+        addIcon(brandBox, "logo", 22, U.G.text, 17)
+
+        -- Rail shortcut buttons (Dashboard highlighted with mint icon, matching concept)
         local railQuick = {
-            { key = "dashboard", tab = "Dashboard", y = 72 },
-            { key = "farm",      tab = "Farm",      y = 114 },
-            { key = "neon",      tab = "Pets",      y = 156 },
-            { key = "settings",  tab = "Settings",  y = 198 },
+            { key = "dashboard_solid", tab = "Dashboard", y = 72 },
+            { key = "cube",            tab = "Shop",      y = 118 },
+            { key = "teleport",        tab = "Teleport",  y = 162 },
         }
         U.railBtns = {}
         for _, rq in ipairs(railQuick) do
+            local isDash = (rq.tab == "Dashboard")
             local rb = mk("TextButton", {
-                Text = "", Size = UDim2.fromOffset(36, 36), Position = UDim2.fromOffset(10, rq.y),
-                BackgroundColor3 = U.G.cardHover, BackgroundTransparency = 1, AutoButtonColor = false, ZIndex = 16,
+                Text = "", Size = UDim2.fromOffset(36, 36), Position = UDim2.fromOffset(8, rq.y),
+                BackgroundColor3 = Color3.fromHex("3B415E"), BackgroundTransparency = isDash and 0.18 or 1,
+                AutoButtonColor = false, ZIndex = 16,
             }, U.rail)
-            rnd(rb, 10); addIcon(rb, rq.key, 16, U.G.sub, 17)
-            U.railBtns[rq.tab] = rb
+            rnd(rb, 9)
+            local rStk = stk(rb, 1, U.G.tabStroke, isDash and 0.55 or 1)
+            addIcon(rb, rq.key, 17, isDash and U.G.accent or U.G.sub, 17)
+            U.railBtns[rq.tab] = { btn = rb, stroke = rStk }
         end
 
+        -- Player Avatar at bottom-left of Rail
         local avatarBox = mk("Frame", {
             AnchorPoint = Vector2.new(0.5, 1), Position = UDim2.new(0.5, 0, 1, -14),
-            Size = UDim2.fromOffset(34, 34), BackgroundColor3 = U.G.card, ZIndex = 16,
+            Size = UDim2.fromOffset(34, 34), BackgroundColor3 = U.G.cardBg, ZIndex = 16,
         }, U.rail)
         rnd(avatarBox, 17); U.avatarStroke = stk(avatarBox, 1.4, U.G.secondary, 0.35)
         local avatarImg = mk("ImageLabel", { Size = UDim2.fromScale(1, 1), BackgroundTransparency = 1, ZIndex = 17 }, avatarBox)
@@ -954,68 +1011,87 @@ do
             if ok and img and avatarImg.Parent then avatarImg.Image = img end
         end)
 
-        -- 2. Navigation Sidebar
-        U.sidebar = mk("Frame", {
-            Name = "Sidebar", Position = UDim2.fromOffset(56, 0), Size = UDim2.new(0, 168, 1, 0),
-            BackgroundColor3 = U.G.sidebar, BackgroundTransparency = 0.28, ZIndex = 15,
-        }, U.main)
-        mk("Frame", {
-            Position = UDim2.new(1, -1, 0, 0), Size = UDim2.new(0, 1, 1, 0),
-            BackgroundColor3 = U.G.divider, BackgroundTransparency = 0.45, ZIndex = 16,
-        }, U.sidebar)
-        U.tabScroll = mk("ScrollingFrame", {
-            Name = "Tabs", Size = UDim2.new(1, -14, 1, -60), Position = UDim2.fromOffset(7, 48),
-            BackgroundTransparency = 1, ScrollBarThickness = 2, ScrollBarImageColor3 = U.G.sub,
-            CanvasSize = UDim2.new(), AutomaticCanvasSize = Enum.AutomaticSize.Y, ZIndex = 16,
-        }, U.sidebar)
-        mk("UIListLayout", { Padding = UDim.new(0, 5), SortOrder = Enum.SortOrder.LayoutOrder }, U.tabScroll)
-
-        -- 3. Right Main Workspace (Header + Content + Status Bar)
+        -- 2. Frosted Top Header Strip (right of rail, clean - and x buttons only)
         local header = mk("Frame", {
-            Name = "Header", Position = UDim2.fromOffset(224, 0), Size = UDim2.new(1, -224, 0, 44),
-            BackgroundTransparency = 1, ZIndex = 20,
+            Name = "Header", Position = UDim2.fromOffset(52, 0), Size = UDim2.new(1, -52, 0, 38),
+            BackgroundColor3 = U.G.headerBg, BackgroundTransparency = 0.28, ZIndex = 20,
         }, U.main)
         makeDraggable(header, U.main)
-        U.pageTitle = mk("TextLabel", {
-            Text = "Dashboard", FontFace = getFont(true), _title = true, TextSize = 15, TextColor3 = U.G.text,
-            TextXAlignment = Enum.TextXAlignment.Left, Size = UDim2.new(1, -90, 1, 0),
-            Position = UDim2.fromOffset(18, 0), BackgroundTransparency = 1, ZIndex = 21,
+        mk("Frame", {
+            Position = UDim2.new(0, 0, 1, -1), Size = UDim2.new(1, 0, 0, 1),
+            BackgroundColor3 = U.G.divider, BackgroundTransparency = 0.52, ZIndex = 21,
         }, header)
 
         local function headerBtn(iconKey, xOff, cb)
             local b = mk("TextButton", {
-                Text = "", Size = UDim2.fromOffset(28, 28), Position = UDim2.new(1, xOff, 0.5, 0),
-                AnchorPoint = Vector2.new(0.5, 0.5), BackgroundColor3 = U.G.card, BackgroundTransparency = 0.35,
+                Text = "", Size = UDim2.fromOffset(26, 26), Position = UDim2.new(1, xOff, 0.5, 0),
+                AnchorPoint = Vector2.new(0.5, 0.5), BackgroundColor3 = U.G.cardHover, BackgroundTransparency = 1,
                 AutoButtonColor = false, ZIndex = 22,
             }, header)
-            rnd(b, 8); addIcon(b, iconKey, 12, U.G.sub, 23)
-            track(b.MouseEnter:Connect(function() tween(b, 0.14, { BackgroundTransparency = 0.1 }) end))
-            track(b.MouseLeave:Connect(function() tween(b, 0.14, { BackgroundTransparency = 0.35 }) end))
+            rnd(b, 7); addIcon(b, iconKey, 12, U.G.text, 23)
+            track(b.MouseEnter:Connect(function() tween(b, 0.12, { BackgroundTransparency = 0.35 }) end))
+            track(b.MouseLeave:Connect(function() tween(b, 0.12, { BackgroundTransparency = 1 }) end))
             track(b.MouseButton1Click:Connect(cb))
         end
-        headerBtn("minimize", -52, function() Window:SetVisible(false) end)
+        headerBtn("minimize", -48, function() Window:SetVisible(false) end)
         headerBtn("close",    -20, function() Window:SetVisible(false) end)
 
-        U.contentWrap = mk("Frame", {
-            Name = "ContentWrap", Position = UDim2.fromOffset(224, 44), Size = UDim2.new(1, -224, 1, -96),
-            BackgroundTransparency = 1, ClipsDescendants = true, ZIndex = 15,
+        -- 3. Lighter Frosted Navigation Sidebar (width = 166px)
+        U.sidebar = mk("Frame", {
+            Name = "Sidebar", Position = UDim2.fromOffset(52, 38), Size = UDim2.new(0, 166, 1, -38),
+            BackgroundColor3 = U.G.sidebarBg, BackgroundTransparency = 0.22, ZIndex = 15,
+        }, U.main)
+        mk("Frame", {
+            Position = UDim2.new(1, -1, 0, 0), Size = UDim2.new(0, 1, 1, 0),
+            BackgroundColor3 = U.G.divider, BackgroundTransparency = 0.50, ZIndex = 16,
+        }, U.sidebar)
+        U.tabScroll = mk("ScrollingFrame", {
+            Name = "Tabs", Size = UDim2.new(1, -16, 1, -18), Position = UDim2.fromOffset(8, 12),
+            BackgroundTransparency = 1, ScrollBarThickness = 2, ScrollBarImageColor3 = U.G.sub,
+            CanvasSize = UDim2.new(), AutomaticCanvasSize = Enum.AutomaticSize.Y, ZIndex = 16,
+        }, U.sidebar)
+        mk("UIListLayout", { Padding = UDim.new(0, 8), SortOrder = Enum.SortOrder.LayoutOrder }, U.tabScroll)
+        mk("UIPadding", { PaddingTop = UDim.new(0, 2), PaddingBottom = UDim.new(0, 10) }, U.tabScroll)
+
+        -- Subtle divider separating the 5 primary tabs (visible cleanly on open) from extra tabs
+        local moreDiv = mk("Frame", { BackgroundTransparency = 1, Size = UDim2.new(1, 0, 0, 22), LayoutOrder = 6, ZIndex = 17 }, U.tabScroll)
+        mk("Frame", { Position = UDim2.new(0, 6, 0.5, 0), Size = UDim2.new(1, -12, 0, 1), BackgroundColor3 = U.G.divider, BackgroundTransparency = 0.55, ZIndex = 17 }, moreDiv)
+
+        -- 4. Darker Recessed Right Workspace Panel
+        local workPanel = mk("Frame", {
+            Name = "WorkspacePanel", Position = UDim2.fromOffset(218, 38), Size = UDim2.new(1, -218, 1, -38),
+            BackgroundColor3 = U.G.workBg, BackgroundTransparency = 0.08, ZIndex = 14,
         }, U.main)
 
-        -- Bottom Status Bar (matching concept)
+        U.contentWrap = mk("Frame", {
+            Name = "ContentWrap", Position = UDim2.fromOffset(0, 12), Size = UDim2.new(1, 0, 1, -66),
+            BackgroundTransparency = 1, ClipsDescendants = true, ZIndex = 15,
+        }, workPanel)
+
+        -- Bottom Status Bar (matching concept: glowing green dot + "Status: ...")
         local statusBar = mk("Frame", {
-            Name = "StatusBar", Position = UDim2.new(0, 240, 1, -44), Size = UDim2.new(1, -256, 0, 32),
-            BackgroundColor3 = U.G.card, BackgroundTransparency = 0.20, ZIndex = 20,
-        }, U.main)
-        rnd(statusBar, 10); stk(statusBar, 1, U.G.stroke, 0.55)
-        U.statusDot = mk("Frame", {
-            Size = UDim2.fromOffset(9, 9), Position = UDim2.new(0, 12, 0.5, 0), AnchorPoint = Vector2.new(0, 0.5),
-            BackgroundColor3 = U.G.accent, ZIndex = 21,
+            Name = "StatusBar", Position = UDim2.new(0, 16, 1, -46), Size = UDim2.new(1, -32, 0, 34),
+            BackgroundColor3 = U.G.cardBg, BackgroundTransparency = 0.12, ZIndex = 20,
+        }, workPanel)
+        rnd(statusBar, 10); stk(statusBar, 1.2, U.G.cardStroke, 0.34)
+
+        -- Glowing status dot (outer halo + bright core)
+        U.statusGlow = mk("Frame", {
+            Size = UDim2.fromOffset(17, 17), Position = UDim2.new(0, 10, 0.5, 0), AnchorPoint = Vector2.new(0, 0.5),
+            BackgroundColor3 = U.G.statusGreen, BackgroundTransparency = 0.72, ZIndex = 21,
         }, statusBar)
+        rnd(U.statusGlow, 9)
+        U.statusDot = mk("Frame", {
+            Size = UDim2.fromOffset(9, 9), Position = UDim2.fromScale(0.5, 0.5), AnchorPoint = Vector2.new(0.5, 0.5),
+            BackgroundColor3 = U.G.statusGreen, ZIndex = 22,
+        }, U.statusGlow)
         rnd(U.statusDot, 5)
+
         U.statusText = mk("TextLabel", {
-            Text = "Status: Loading...", FontFace = getFont(false), TextSize = 12, TextColor3 = U.G.text,
+            RichText = true, Text = '<font color="#AEB5D4">Status: </font><font color="#F4F6FF">Loading...</font>',
+            FontFace = getFont(false), TextSize = 12, TextColor3 = U.G.text,
             TextXAlignment = Enum.TextXAlignment.Left, TextTruncate = Enum.TextTruncate.AtEnd,
-            Size = UDim2.new(1, -34, 1, 0), Position = UDim2.fromOffset(28, 0), BackgroundTransparency = 1, ZIndex = 21,
+            Size = UDim2.new(1, -40, 1, 0), Position = UDim2.fromOffset(34, 0), BackgroundTransparency = 1, ZIndex = 21,
         }, statusBar)
 
         -- Toast Container
@@ -1025,7 +1101,7 @@ do
         }, sg)
         mk("UIListLayout", { Padding = UDim.new(0, 8), VerticalAlignment = Enum.VerticalAlignment.Bottom, HorizontalAlignment = Enum.HorizontalAlignment.Right }, U.toastHolder)
 
-        -- Confirmation Modal for risky actions
+        -- Confirmation Modal
         local function confirmPopup(title, content, fn)
             local scrim = mk("TextButton", {
                 Text = "", AutoButtonColor = false, Size = UDim2.fromScale(1, 1),
@@ -1034,9 +1110,9 @@ do
             tween(scrim, 0.18, { BackgroundTransparency = 0.55 })
             local card = mk("Frame", {
                 Size = UDim2.fromOffset(350, 160), Position = UDim2.fromScale(0.5, 0.5),
-                AnchorPoint = Vector2.new(0.5, 0.5), BackgroundColor3 = U.G.bgMainBot, ZIndex = 96,
+                AnchorPoint = Vector2.new(0.5, 0.5), BackgroundColor3 = U.G.cardBg, ZIndex = 96,
             }, scrim)
-            rnd(card, 14); stk(card, 1.2, U.G.stroke, 0.45)
+            rnd(card, 14); stk(card, 1.2, U.G.tabStroke, 0.35)
             mk("TextLabel", {
                 Text = tostring(title), FontFace = getFont(true), _title = true, TextSize = 15, TextColor3 = U.G.text,
                 Size = UDim2.new(1, -32, 0, 22), Position = UDim2.fromOffset(16, 16),
@@ -1052,9 +1128,9 @@ do
             mk("UIListLayout", { FillDirection = Enum.FillDirection.Horizontal, Padding = UDim.new(0, 8), HorizontalAlignment = Enum.HorizontalAlignment.Right }, row)
             local cancelBtn = mk("TextButton", {
                 Text = "Cancel", FontFace = getFont(true), _title = true, TextSize = 12, TextColor3 = U.G.text,
-                Size = UDim2.fromOffset(92, 32), BackgroundColor3 = U.G.card, AutoButtonColor = false, ZIndex = 98,
+                Size = UDim2.fromOffset(92, 32), BackgroundColor3 = U.G.inputBg, AutoButtonColor = false, ZIndex = 98,
             }, row)
-            rnd(cancelBtn, 8); stk(cancelBtn, 1, U.G.stroke, 0.65)
+            rnd(cancelBtn, 8); stk(cancelBtn, 1, U.G.cardStroke, 0.45)
             local okBtn = mk("TextButton", {
                 Text = "Confirm", FontFace = getFont(true), _title = true, TextSize = 12, TextColor3 = U.G.accentTxt,
                 Size = UDim2.fromOffset(92, 32), BackgroundColor3 = U.G.accent, AutoButtonColor = false, ZIndex = 98,
@@ -1077,24 +1153,24 @@ do
             end
         end
 
+        -- 5 core concept tabs at top (orders 1..5), divider at 6, extra tabs below (7..15)
         U.tabMeta = {
             Dashboard = { label = "Dashboard",     icon = "dashboard", order = 1 },
             Farm      = { label = "Auto-Farm",     icon = "farm",      order = 2 },
             Pets      = { label = "Neon / Mega",   icon = "neon",      order = 3 },
             Tools     = { label = "Misc & Safety", icon = "safety",    order = 4 },
             Settings  = { label = "Settings",      icon = "settings",  order = 5 },
-            Teleport  = { label = "Teleport",      icon = "teleport",  order = 6 },
-            Shop      = { label = "Shop",          icon = "shop",      order = 7 },
-            Rewards   = { label = "Rewards",       icon = "dashboard", order = 8 },
-            Event     = { label = "Event",         icon = "dashboard", order = 9 },
-            Transfer  = { label = "Transfer",      icon = "safety",    order = 10 },
-            Discord   = { label = "Discord",       icon = "settings",  order = 11 },
-            Configs   = { label = "Configs",       icon = "settings",  order = 12 },
-            Favorites = { label = "Pinned",        icon = "dashboard", order = 13 },
-            Support   = { label = "Support",       icon = "safety",    order = 14 },
+            Teleport  = { label = "Teleport",      icon = "teleport",  order = 7 },
+            Shop      = { label = "Shop",          icon = "shop",      order = 8 },
+            Configs   = { label = "Configs",       icon = "settings",  order = 9 },
+            Rewards   = { label = "Rewards",       icon = "dashboard", order = 10 },
+            Transfer  = { label = "Transfer",      icon = "safety",    order = 11 },
+            Discord   = { label = "Discord",       icon = "settings",  order = 12 },
+            Event     = { label = "Event",         icon = "dashboard", order = 13 },
+            Favorites = { label = "Pinned",        icon = "dashboard", order = 14 },
+            Support   = { label = "Support",       icon = "safety",    order = 15 },
         }
         U.tabs, U.selectedTab = {}, nil
-        U.view = { mode = "Advanced", rows = {}, sections = {} }
 
         local function asList(v)
             local out = {}
@@ -1113,16 +1189,17 @@ do
         local function selectTab(t)
             if not t then return end
             U.selectedTab = t
-            U.pageTitle.Text = (U.tabMeta[t.name] and U.tabMeta[t.name].label) or t.name
             for _, other in pairs(U.tabs) do
                 local isSel = (other == t)
                 other.page.Visible = isSel
-                tween(other.btn, 0.16, { BackgroundTransparency = isSel and 0.22 or 1 })
-                tween(other.btnStroke, 0.16, { Transparency = isSel and 0.45 or 1 })
+                tween(other.btn, 0.16, { BackgroundTransparency = isSel and 0.16 or 1 })
+                tween(other.btnStroke, 0.16, { Transparency = isSel and 0.35 or 1 })
                 tween(other.lbl, 0.16, { TextColor3 = isSel and U.G.text or U.G.sub })
             end
-            for rTab, rBtn in pairs(U.railBtns) do
-                tween(rBtn, 0.16, { BackgroundTransparency = (rTab == t.name) and 0.25 or 1 })
+            for rTab, rInfo in pairs(U.railBtns) do
+                local isSel = (rTab == t.name)
+                tween(rInfo.btn, 0.16, { BackgroundTransparency = isSel and 0.18 or 1 })
+                tween(rInfo.stroke, 0.16, { Transparency = isSel and 0.55 or 1 })
             end
             if t.name ~= "Favorites" then
                 prefs.last = t.name
@@ -1132,8 +1209,8 @@ do
             end
         end
 
-        for rTab, rBtn in pairs(U.railBtns) do
-            track(rBtn.MouseButton1Click:Connect(function()
+        for rTab, rInfo in pairs(U.railBtns) do
+            track(rInfo.btn.MouseButton1Click:Connect(function()
                 if U.tabs[rTab] then selectTab(U.tabs[rTab]) end
             end))
         end
@@ -1141,27 +1218,29 @@ do
         local function makeTab(name)
             local meta = U.tabMeta[name] or { label = name, icon = "dashboard", order = 50 }
             local btn = mk("TextButton", {
-                Name = name .. "Btn", Text = "", Size = UDim2.new(1, -4, 0, 34),
-                BackgroundColor3 = U.G.cardHover, BackgroundTransparency = 1,
+                Name = name .. "Btn", Text = "", Size = UDim2.new(1, -2, 0, 38),
+                BackgroundColor3 = U.G.tabActive1, BackgroundTransparency = 1,
                 AutoButtonColor = false, LayoutOrder = meta.order, ZIndex = 17,
             }, U.tabScroll)
-            rnd(btn, 9)
-            local btnStroke = stk(btn, 1, U.G.stroke, 1)
-            local icoBox = mk("Frame", { BackgroundTransparency = 1, Size = UDim2.fromOffset(18, 18), Position = UDim2.new(0, 10, 0.5, -9), ZIndex = 18 }, btn)
-            addIcon(icoBox, meta.icon, 15, U.G.text, 18)
+            rnd(btn, 10)
+            mk("UIGradient", { Color = ColorSequence.new(U.G.tabActive1, U.G.tabActive2), Rotation = 90 }, btn)
+            local btnStroke = stk(btn, 1.1, U.G.tabStroke, 1)
+
+            local icoBox = mk("Frame", { BackgroundTransparency = 1, Size = UDim2.fromOffset(18, 18), Position = UDim2.new(0, 11, 0.5, -9), ZIndex = 18 }, btn)
+            addIcon(icoBox, meta.icon, 15, U.G.sub, 18)
             local lbl = mk("TextLabel", {
-                Text = meta.label, FontFace = getFont(true), _title = true, TextSize = 12, TextColor3 = U.G.sub,
-                TextXAlignment = Enum.TextXAlignment.Left, Size = UDim2.new(1, -38, 1, 0),
-                Position = UDim2.fromOffset(34, 0), BackgroundTransparency = 1, ZIndex = 18,
+                Text = meta.label, FontFace = getFont(false), TextSize = 13, TextColor3 = U.G.sub,
+                TextXAlignment = Enum.TextXAlignment.Left, Size = UDim2.new(1, -40, 1, 0),
+                Position = UDim2.fromOffset(36, 0), BackgroundTransparency = 1, ZIndex = 18,
             }, btn)
 
             local page = mk("ScrollingFrame", {
-                Name = name .. "Page", Size = UDim2.new(1, -32, 1, -4), Position = UDim2.fromOffset(16, 0),
+                Name = name .. "Page", Size = UDim2.new(1, -32, 1, 0), Position = UDim2.fromOffset(16, 0),
                 BackgroundTransparency = 1, ScrollBarThickness = 3, ScrollBarImageColor3 = U.G.secondary,
                 CanvasSize = UDim2.new(), AutomaticCanvasSize = Enum.AutomaticSize.Y, Visible = false, ZIndex = 16,
             }, U.contentWrap)
-            mk("UIListLayout", { Padding = UDim.new(0, 8), SortOrder = Enum.SortOrder.LayoutOrder }, page)
-            mk("UIPadding", { PaddingTop = UDim.new(0, 4), PaddingBottom = UDim.new(0, 14), PaddingRight = UDim.new(0, 6) }, page)
+            mk("UIListLayout", { Padding = UDim.new(0, 10), SortOrder = Enum.SortOrder.LayoutOrder }, page)
+            mk("UIPadding", { PaddingTop = UDim.new(0, 2), PaddingBottom = UDim.new(0, 14), PaddingRight = UDim.new(0, 4) }, page)
 
             local tab = { name = name, btn = btn, btnStroke = btnStroke, lbl = lbl, page = page, nextOrder = 10, raw = {} }
             function tab.raw:Select() selectTab(tab) end
@@ -1172,7 +1251,7 @@ do
             function tab:CreateSection(s)
                 local f = mk("TextLabel", {
                     Text = tostring(s):upper(), FontFace = getFont(true), _title = true, TextSize = 11, TextColor3 = U.G.sub,
-                    TextXAlignment = Enum.TextXAlignment.Left, Size = UDim2.new(1, 0, 0, 22),
+                    TextXAlignment = Enum.TextXAlignment.Left, Size = UDim2.new(1, 0, 0, 20),
                     BackgroundTransparency = 1, LayoutOrder = nextOrd(), ZIndex = 18,
                 }, page)
                 return { title = f, main = f }
@@ -1181,9 +1260,9 @@ do
             function tab:CreateButton(o)
                 local card = mk("TextButton", {
                     Text = "", AutoButtonColor = false, Size = UDim2.new(1, 0, 0, 38),
-                    BackgroundColor3 = U.G.card, BackgroundTransparency = 0.18, LayoutOrder = nextOrd(), ZIndex = 18,
+                    BackgroundColor3 = U.G.cardBg, BackgroundTransparency = 0.12, LayoutOrder = nextOrd(), ZIndex = 18,
                 }, page)
-                rnd(card, 10); stk(card, 1, U.G.stroke, 0.65)
+                rnd(card, 10); stk(card, 1.15, U.G.cardStroke, 0.38)
                 mk("TextLabel", {
                     Text = tostring(o.Name), FontFace = getFont(true), _title = true, TextSize = 13, TextColor3 = U.G.text,
                     TextXAlignment = Enum.TextXAlignment.Left, Size = UDim2.new(1, -76, 1, 0),
@@ -1196,7 +1275,7 @@ do
                 }, card)
                 rnd(pill, 7)
                 track(card.MouseEnter:Connect(function() tween(card, 0.14, { BackgroundColor3 = U.G.cardHover }) end))
-                track(card.MouseLeave:Connect(function() tween(card, 0.14, { BackgroundColor3 = U.G.card }) end))
+                track(card.MouseLeave:Connect(function() tween(card, 0.14, { BackgroundColor3 = U.G.cardBg }) end))
                 track(card.MouseButton1Click:Connect(function()
                     if o.Name == "Buy Amount" or o.Name == "Buy as many as I can afford" then
                         confirmPopup("Confirm purchase", "Review the selected item, amount and Bucks balance. Continue?", o.Callback)
@@ -1213,9 +1292,9 @@ do
                 local lt, lc = tostring(o.Title or ""), tostring(o.Content or "")
                 local card = mk("Frame", {
                     Size = UDim2.new(1, 0, 0, 0), AutomaticSize = Enum.AutomaticSize.Y,
-                    BackgroundColor3 = U.G.card, BackgroundTransparency = 0.22, LayoutOrder = nextOrd(), ZIndex = 18,
+                    BackgroundColor3 = U.G.cardBg, BackgroundTransparency = 0.15, LayoutOrder = nextOrd(), ZIndex = 18,
                 }, page)
-                rnd(card, 10); stk(card, 1, U.G.stroke, 0.70)
+                rnd(card, 10); stk(card, 1.1, U.G.cardStroke, 0.45)
                 mk("UIPadding", { PaddingTop = UDim.new(0, 9), PaddingBottom = UDim.new(0, 9), PaddingLeft = UDim.new(0, 12), PaddingRight = UDim.new(0, 12) }, card)
                 mk("UIListLayout", { Padding = UDim.new(0, 3), SortOrder = Enum.SortOrder.LayoutOrder }, card)
                 local tl = mk("TextLabel", {
@@ -1240,34 +1319,34 @@ do
             function tab:CreateToggle(o)
                 local state = o.CurrentValue == true
                 local card = mk("Frame", {
-                    Size = UDim2.new(1, 0, 0, 40), BackgroundColor3 = U.G.card, BackgroundTransparency = 0.18,
+                    Size = UDim2.new(1, 0, 0, 42), BackgroundColor3 = U.G.cardBg, BackgroundTransparency = 0.12,
                     LayoutOrder = nextOrd(), ZIndex = 18,
                 }, page)
-                rnd(card, 10); stk(card, 1, U.G.stroke, 0.65)
+                rnd(card, 10); stk(card, 1.15, U.G.cardStroke, 0.38)
                 mk("TextLabel", {
                     Text = tostring(o.Name), FontFace = getFont(true), _title = true, TextSize = 13, TextColor3 = U.G.text,
                     TextXAlignment = Enum.TextXAlignment.Left, TextTruncate = Enum.TextTruncate.AtEnd,
-                    Size = UDim2.new(1, -72, 1, 0), Position = UDim2.fromOffset(14, 0), BackgroundTransparency = 1, ZIndex = 19,
+                    Size = UDim2.new(1, -76, 1, 0), Position = UDim2.fromOffset(14, 0), BackgroundTransparency = 1, ZIndex = 19,
                 }, card)
                 local trackBtn = mk("TextButton", {
-                    Text = "", AutoButtonColor = false, Size = UDim2.fromOffset(42, 22),
+                    Text = "", AutoButtonColor = false, Size = UDim2.fromOffset(46, 24),
                     Position = UDim2.new(1, -12, 0.5, 0), AnchorPoint = Vector2.new(1, 0.5),
                     BackgroundColor3 = state and U.G.accent or U.G.toggleOff, ZIndex = 20,
                 }, card)
-                rnd(trackBtn, 11)
+                rnd(trackBtn, 12)
                 local knob = mk("Frame", {
-                    Size = UDim2.fromOffset(16, 16), AnchorPoint = Vector2.new(0, 0.5),
-                    Position = state and UDim2.new(1, -19, 0.5, 0) or UDim2.new(0, 3, 0.5, 0),
+                    Size = UDim2.fromOffset(18, 18), AnchorPoint = Vector2.new(0, 0.5),
+                    Position = state and UDim2.new(1, -21, 0.5, 0) or UDim2.new(0, 3, 0.5, 0),
                     BackgroundColor3 = Color3.new(1, 1, 1), ZIndex = 21,
                 }, trackBtn)
-                rnd(knob, 8)
+                rnd(knob, 9)
                 local listeners = {}
                 local h = {}
                 function h:Get() return state end
                 function h:Set(v)
                     state = (v == true)
                     tween(trackBtn, 0.16, { BackgroundColor3 = state and U.G.accent or U.G.toggleOff })
-                    tween(knob, 0.16, { Position = state and UDim2.new(1, -19, 0.5, 0) or UDim2.new(0, 3, 0.5, 0) })
+                    tween(knob, 0.16, { Position = state and UDim2.new(1, -21, 0.5, 0) or UDim2.new(0, 3, 0.5, 0) })
                     for _, fn in ipairs(listeners) do pcall(fn, state) end
                     invoke(o.Callback, state)
                 end
@@ -1279,10 +1358,10 @@ do
             function tab:CreateInput(o)
                 local val = tostring(o.CurrentValue or "")
                 local card = mk("Frame", {
-                    Size = UDim2.new(1, 0, 0, 40), BackgroundColor3 = U.G.card, BackgroundTransparency = 0.18,
+                    Size = UDim2.new(1, 0, 0, 40), BackgroundColor3 = U.G.cardBg, BackgroundTransparency = 0.12,
                     LayoutOrder = nextOrd(), ZIndex = 18,
                 }, page)
-                rnd(card, 10); stk(card, 1, U.G.stroke, 0.65)
+                rnd(card, 10); stk(card, 1.15, U.G.cardStroke, 0.38)
                 mk("TextLabel", {
                     Text = tostring(o.Name), FontFace = getFont(true), _title = true, TextSize = 13, TextColor3 = U.G.text,
                     TextXAlignment = Enum.TextXAlignment.Left, TextTruncate = Enum.TextTruncate.AtEnd,
@@ -1294,7 +1373,7 @@ do
                     Size = UDim2.fromOffset(140, 26), Position = UDim2.new(1, -10, 0.5, 0), AnchorPoint = Vector2.new(1, 0.5),
                     BackgroundColor3 = U.G.inputBg, ClearTextOnFocus = false, ClipsDescendants = true, ZIndex = 20,
                 }, card)
-                rnd(box, 8); stk(box, 1, U.G.stroke, 0.65)
+                rnd(box, 8); stk(box, 1, U.G.cardStroke, 0.45)
                 local h = {}
                 function h:Get() return val end
                 function h:Set(v) val = tostring(v or ""); box.Text = o.RemoveTextAfterFocusLost and "" or val; invoke(o.Callback, val) end
@@ -1312,10 +1391,10 @@ do
                 local function snap(v) return math.clamp(minV + math.floor((v - minV) / inc + 0.5) * inc, minV, maxV) end
                 local val = snap(tonumber(o.CurrentValue) or minV)
                 local card = mk("Frame", {
-                    Size = UDim2.new(1, 0, 0, 54), BackgroundColor3 = U.G.card, BackgroundTransparency = 0.18,
+                    Size = UDim2.new(1, 0, 0, 54), BackgroundColor3 = U.G.cardBg, BackgroundTransparency = 0.12,
                     LayoutOrder = nextOrd(), ZIndex = 18,
                 }, page)
-                rnd(card, 10); stk(card, 1, U.G.stroke, 0.65)
+                rnd(card, 10); stk(card, 1.15, U.G.cardStroke, 0.38)
                 mk("TextLabel", {
                     Text = tostring(o.Name), FontFace = getFont(true), _title = true, TextSize = 12, TextColor3 = U.G.text,
                     TextXAlignment = Enum.TextXAlignment.Left, Size = UDim2.new(1, -90, 0, 18),
@@ -1373,9 +1452,9 @@ do
 
                 local wrap = mk("Frame", {
                     Size = UDim2.new(1, 0, 0, 40), ClipsDescendants = true,
-                    BackgroundColor3 = U.G.card, BackgroundTransparency = 0.18, LayoutOrder = nextOrd(), ZIndex = 18,
+                    BackgroundColor3 = U.G.cardBg, BackgroundTransparency = 0.12, LayoutOrder = nextOrd(), ZIndex = 18,
                 }, page)
-                rnd(wrap, 10); stk(wrap, 1, U.G.stroke, 0.65)
+                rnd(wrap, 10); stk(wrap, 1.15, U.G.cardStroke, 0.38)
                 local headBtn = mk("TextButton", { Text = "", AutoButtonColor = false, Size = UDim2.new(1, 0, 0, 40), BackgroundTransparency = 1, ZIndex = 20 }, wrap)
                 mk("TextLabel", {
                     Text = tostring(o.Name), FontFace = getFont(true), _title = true, TextSize = 13, TextColor3 = U.G.text,
@@ -1386,7 +1465,7 @@ do
                     Size = UDim2.fromOffset(136, 26), Position = UDim2.new(1, -10, 0.5, 0), AnchorPoint = Vector2.new(1, 0.5),
                     BackgroundColor3 = U.G.inputBg, ZIndex = 21,
                 }, headBtn)
-                rnd(selPill, 8); stk(selPill, 1, U.G.stroke, 0.65)
+                rnd(selPill, 8); stk(selPill, 1, U.G.cardStroke, 0.48)
                 local selLbl = mk("TextLabel", {
                     Text = "None", FontFace = getFont(false), TextSize = 11, TextColor3 = U.G.text,
                     TextXAlignment = Enum.TextXAlignment.Left, TextTruncate = Enum.TextTruncate.AtEnd,
@@ -1401,7 +1480,7 @@ do
                     Size = UDim2.new(1, -20, 0, 24), Position = UDim2.fromOffset(10, 44),
                     BackgroundColor3 = U.G.inputBg, ClearTextOnFocus = false, ZIndex = 20,
                 }, wrap)
-                rnd(searchBox, 7); stk(searchBox, 1, U.G.stroke, 0.65)
+                rnd(searchBox, 7); stk(searchBox, 1, U.G.cardStroke, 0.50)
 
                 local listFrame = mk("ScrollingFrame", {
                     Size = UDim2.new(1, -20, 0, 130), Position = UDim2.fromOffset(10, 74),
@@ -1491,11 +1570,13 @@ do
             return U.tabs[name]
         end
 
-        for _, name in ipairs({ "Dashboard", "Farm", "Pets", "Tools", "Settings", "Teleport", "Shop", "Rewards", "Event", "Transfer", "Discord", "Configs", "Favorites", "Support" }) do
+        for _, name in ipairs({ "Dashboard", "Farm", "Pets", "Tools", "Settings", "Teleport", "Shop", "Configs", "Rewards", "Transfer", "Discord", "Event", "Favorites", "Support" }) do
             Window:CreateTab(name)
         end
 
-        -- === DASHBOARD (Soft Dark Glassmorphism Concept Layout) ===
+        -- ============================================================================
+        -- DASHBOARD (Exact 1:1 Concept Layout above the fold; extra stats below scroll)
+        -- ============================================================================
         U.quickBindings = {}
         U.lastStat = {}
         local function stat(control, v) if control and U.lastStat[control] ~= v then control:Set(v); U.lastStat[control] = v end end
@@ -1503,30 +1584,39 @@ do
         do
             local dash = Window:CreateTab("Dashboard")
 
-            -- Top 3 stat cards: Bucks Earned | Pet Level | Session
-            local statsRow = mk("Frame", { BackgroundTransparency = 1, Size = UDim2.new(1, 0, 0, 68), LayoutOrder = 1, ZIndex = 18 }, dash.page)
-            mk("UIListLayout", { FillDirection = Enum.FillDirection.Horizontal, Padding = UDim.new(0, 10), SortOrder = Enum.SortOrder.LayoutOrder }, statsRow)
+            -- 1. Top 3 Stat Cards (Bucks Earned | Pet Level | Session)
+            local statsRow = mk("Frame", { BackgroundTransparency = 1, Size = UDim2.new(1, 0, 0, 74), LayoutOrder = 1, ZIndex = 18 }, dash.page)
+            mk("UIListLayout", { FillDirection = Enum.FillDirection.Horizontal, Padding = UDim.new(0, 12), SortOrder = Enum.SortOrder.LayoutOrder }, statsRow)
             local function makeTopStat(title, initVal)
-                local c = mk("Frame", { Size = UDim2.new(0.333, -7, 1, 0), BackgroundColor3 = U.G.card, BackgroundTransparency = 0.18, ZIndex = 19 }, statsRow)
-                rnd(c, 12); stk(c, 1, U.G.stroke, 0.55)
-                mk("TextLabel", { Text = title, FontFace = getFont(false), TextSize = 11, TextColor3 = U.G.sub, Size = UDim2.new(1, 0, 0, 16), Position = UDim2.fromOffset(0, 12), BackgroundTransparency = 1, ZIndex = 20 }, c)
-                local v = mk("TextLabel", { Text = initVal, FontFace = getFont(true), _title = true, TextSize = 17, TextColor3 = U.G.text, Size = UDim2.new(1, 0, 0, 24), Position = UDim2.fromOffset(0, 32), BackgroundTransparency = 1, ZIndex = 20 }, c)
+                local c = mk("Frame", { Size = UDim2.new(0.333, -8, 1, 0), BackgroundColor3 = U.G.cardBg, BackgroundTransparency = 0.10, ZIndex = 19 }, statsRow)
+                rnd(c, 12); stk(c, 1.2, U.G.cardStroke, 0.34)
+                mk("TextLabel", { Text = title, FontFace = getFont(false), TextSize = 11, TextColor3 = U.G.sub, Size = UDim2.new(1, 0, 0, 16), Position = UDim2.fromOffset(0, 14), BackgroundTransparency = 1, ZIndex = 20 }, c)
+                local v = mk("TextLabel", { Text = initVal, FontFace = getFont(true), _title = true, TextSize = 18, TextColor3 = U.G.text, Size = UDim2.new(1, 0, 0, 24), Position = UDim2.fromOffset(0, 34), BackgroundTransparency = 1, ZIndex = 20 }, c)
                 return { Set = function(_, val) v.Text = tostring(val) end }
             end
             UI.RayfieldBucks = makeTopStat("Bucks Earned:", "0")
             U.petLevelVal    = makeTopStat("Pet Level:", "—")
             U.sessionVal     = makeTopStat("Session:", "00:00:00")
 
-            -- Prominent Mint Start / Stop Autofarm button
-            local startWrap = mk("Frame", { Size = UDim2.new(1, 0, 0, 56), BackgroundColor3 = U.G.card, BackgroundTransparency = 0.25, LayoutOrder = 2, ZIndex = 18 }, dash.page)
-            rnd(startWrap, 12); stk(startWrap, 1, U.G.stroke, 0.55)
+            -- 2. Glowing Pastel Mint Start / Stop Autofarm Card
+            local startWrap = mk("Frame", { Size = UDim2.new(1, 0, 0, 68), BackgroundColor3 = U.G.cardBg, BackgroundTransparency = 0.14, LayoutOrder = 2, ZIndex = 18 }, dash.page)
+            rnd(startWrap, 12); stk(startWrap, 1.2, U.G.cardStroke, 0.34)
+
+            U.startGlow = mk("Frame", {
+                AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5),
+                Size = UDim2.new(1, -14, 1, -14), BackgroundColor3 = U.G.accent, BackgroundTransparency = 0.78, ZIndex = 18,
+            }, startWrap)
+            rnd(U.startGlow, 12)
+
             U.startBtn = mk("TextButton", {
                 AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5),
-                Size = UDim2.new(1, -14, 1, -14), BackgroundColor3 = U.G.accent,
-                Text = "Start Autofarm", TextColor3 = U.G.accentTxt, FontFace = getFont(true), _title = true, TextSize = 15,
+                Size = UDim2.new(1, -22, 1, -22), BackgroundColor3 = U.G.accent,
+                Text = "Start Autofarm", TextColor3 = U.G.accentTxt, FontFace = getFont(true), _title = true, TextSize = 16,
                 AutoButtonColor = false, ZIndex = 19,
             }, startWrap)
             rnd(U.startBtn, 9)
+            mk("UIGradient", { Color = ColorSequence.new(Color3.fromHex("B5FCD0"), U.G.accent), Rotation = 90 }, U.startBtn)
+
             track(U.startBtn.MouseButton1Click:Connect(function()
                 local active = (C.PetFarm or C.BabyFarm) and not UI.paused
                 if active then
@@ -1539,33 +1629,39 @@ do
                 end
             end))
 
-            -- Quick Toggles Card (Pet Farm, Baby Farm, Hatch Eggs + Configuration shortcut)
+            -- 3. Quick Toggles Card (Pet Farm, Baby Farm, Auto Ailments/Hatch Eggs + Configuration...)
             local quickCard = mk("Frame", {
-                Size = UDim2.new(1, 0, 0, 114), BackgroundColor3 = U.G.card, BackgroundTransparency = 0.18,
+                Size = UDim2.new(1, 0, 0, 134), BackgroundColor3 = U.G.cardBg, BackgroundTransparency = 0.10,
                 LayoutOrder = 3, ZIndex = 18,
             }, dash.page)
-            rnd(quickCard, 12); stk(quickCard, 1, U.G.stroke, 0.55)
+            rnd(quickCard, 12); stk(quickCard, 1.2, U.G.cardStroke, 0.34)
 
             local function addQuickSwitch(yPos, titleStr, flagName, useLav)
-                local tr = mk("TextButton", {
-                    Text = "", AutoButtonColor = false, Size = UDim2.fromOffset(42, 22),
-                    Position = UDim2.fromOffset(14, yPos), BackgroundColor3 = U.G.toggleOff, ZIndex = 19,
+                local glow = mk("Frame", {
+                    Size = UDim2.fromOffset(54, 30), Position = UDim2.fromOffset(13, yPos - 3),
+                    BackgroundColor3 = useLav and U.G.secondary or U.G.accent, BackgroundTransparency = 1, ZIndex = 18,
                 }, quickCard)
-                rnd(tr, 11)
+                rnd(glow, 15)
+                local tr = mk("TextButton", {
+                    Text = "", AutoButtonColor = false, Size = UDim2.fromOffset(48, 24),
+                    Position = UDim2.fromOffset(16, yPos), BackgroundColor3 = U.G.toggleOff, ZIndex = 19,
+                }, quickCard)
+                rnd(tr, 12)
                 local kn = mk("Frame", {
-                    Size = UDim2.fromOffset(16, 16), AnchorPoint = Vector2.new(0, 0.5),
+                    Size = UDim2.fromOffset(18, 18), AnchorPoint = Vector2.new(0, 0.5),
                     Position = UDim2.new(0, 3, 0.5, 0), BackgroundColor3 = Color3.new(1, 1, 1), ZIndex = 20,
                 }, tr)
-                rnd(kn, 8)
+                rnd(kn, 9)
                 mk("TextLabel", {
-                    Text = titleStr, FontFace = getFont(true), _title = true, TextSize = 13, TextColor3 = U.G.text,
-                    TextXAlignment = Enum.TextXAlignment.Left, Size = UDim2.fromOffset(150, 22),
-                    Position = UDim2.fromOffset(66, yPos), BackgroundTransparency = 1, ZIndex = 19,
+                    Text = titleStr, FontFace = getFont(false), TextSize = 14, TextColor3 = U.G.text,
+                    TextXAlignment = Enum.TextXAlignment.Left, Size = UDim2.fromOffset(150, 24),
+                    Position = UDim2.fromOffset(76, yPos), BackgroundTransparency = 1, ZIndex = 19,
                 }, quickCard)
                 local function setVis(on)
                     local activeCol = useLav and U.G.secondary or U.G.accent
                     tween(tr, 0.16, { BackgroundColor3 = on and activeCol or U.G.toggleOff })
-                    tween(kn, 0.16, { Position = on and UDim2.new(1, -19, 0.5, 0) or UDim2.new(0, 3, 0.5, 0) })
+                    tween(glow, 0.16, { BackgroundTransparency = on and 0.78 or 1 })
+                    tween(kn, 0.16, { Position = on and UDim2.new(1, -21, 0.5, 0) or UDim2.new(0, 3, 0.5, 0) })
                 end
                 track(tr.MouseButton1Click:Connect(function()
                     local f = UI.flags[flagName]
@@ -1574,28 +1670,33 @@ do
                 table.insert(U.quickBindings, { flag = flagName, setVis = setVis })
             end
 
-            addQuickSwitch(14, "Pet Farm",   "PetFarm",   false)
-            addQuickSwitch(46, "Baby Farm",  "BabyFarm",  false)
-            addQuickSwitch(78, "Hatch Eggs", "HatchEggs", true)
+            addQuickSwitch(18, "Pet Farm",   "PetFarm",   false)
+            addQuickSwitch(54, "Baby Farm",  "BabyFarm",  false)
+            addQuickSwitch(90, "Hatch Eggs", "HatchEggs", true)
 
             local cfgBtn = mk("TextButton", {
-                Text = "  Configuration...", FontFace = getFont(false), TextSize = 12, TextColor3 = U.G.sub,
+                Text = "   Configuration...", FontFace = getFont(false), TextSize = 12, TextColor3 = U.G.sub,
                 TextXAlignment = Enum.TextXAlignment.Left, AutoButtonColor = false,
-                Size = UDim2.fromOffset(165, 30), Position = UDim2.new(1, -14, 0, 14), AnchorPoint = Vector2.new(1, 0),
+                Size = UDim2.fromOffset(172, 34), Position = UDim2.new(1, -16, 0, 16), AnchorPoint = Vector2.new(1, 0),
                 BackgroundColor3 = U.G.inputBg, ZIndex = 19,
             }, quickCard)
-            rnd(cfgBtn, 8); stk(cfgBtn, 1, U.G.stroke, 0.65)
-            local cfgChev = mk("Frame", { BackgroundTransparency = 1, Size = UDim2.fromOffset(12, 12), Position = UDim2.new(1, -18, 0.5, -6), ZIndex = 20 }, cfgBtn)
+            rnd(cfgBtn, 9); stk(cfgBtn, 1.1, U.G.cardStroke, 0.45)
+            local cfgChev = mk("Frame", { BackgroundTransparency = 1, Size = UDim2.fromOffset(12, 12), Position = UDim2.new(1, -20, 0.5, -6), ZIndex = 20 }, cfgBtn)
             addIcon(cfgChev, "chevron", 10, U.G.sub, 20)
+            track(cfgBtn.MouseEnter:Connect(function() tween(cfgBtn, 0.14, { BackgroundColor3 = U.G.cardHover }) end))
+            track(cfgBtn.MouseLeave:Connect(function() tween(cfgBtn, 0.14, { BackgroundColor3 = U.G.inputBg }) end))
             track(cfgBtn.MouseButton1Click:Connect(function()
                 if U.tabs.Configs then selectTab(U.tabs.Configs) end
             end))
 
-            -- Pet stage progress bars
+            -- Clean spacer so extra details sit neatly below the fold (scroll down to view)
+            mk("Frame", { BackgroundTransparency = 1, Size = UDim2.new(1, 0, 0, 24), LayoutOrder = 4, ZIndex = 18 }, dash.page)
+
+            -- Pet stage progress bars (below fold)
             local function makeProgress(title)
-                local c = mk("Frame", { Size = UDim2.new(1, 0, 0, 48), BackgroundColor3 = U.G.card, BackgroundTransparency = 0.18, LayoutOrder = dash.nextOrder + 1, ZIndex = 18 }, dash.page)
+                local c = mk("Frame", { Size = UDim2.new(1, 0, 0, 48), BackgroundColor3 = U.G.cardBg, BackgroundTransparency = 0.12, LayoutOrder = dash.nextOrder + 1, ZIndex = 18 }, dash.page)
                 dash.nextOrder += 2
-                rnd(c, 10); stk(c, 1, U.G.stroke, 0.65)
+                rnd(c, 10); stk(c, 1.15, U.G.cardStroke, 0.38)
                 mk("TextLabel", { Text = title, FontFace = getFont(true), _title = true, TextSize = 12, TextColor3 = U.G.text, TextXAlignment = Enum.TextXAlignment.Left, Size = UDim2.new(1, -60, 0, 16), Position = UDim2.fromOffset(12, 8), BackgroundTransparency = 1, ZIndex = 19 }, c)
                 local pct = mk("TextLabel", { Text = "0%", FontFace = getFont(true), _title = true, TextSize = 12, TextColor3 = U.G.accent, TextXAlignment = Enum.TextXAlignment.Right, Size = UDim2.fromOffset(44, 16), Position = UDim2.new(1, -12, 0, 8), AnchorPoint = Vector2.new(1, 0), BackgroundTransparency = 1, ZIndex = 19 }, c)
                 local tr = mk("Frame", { Size = UDim2.new(1, -24, 0, 6), Position = UDim2.fromOffset(12, 32), BackgroundColor3 = U.G.toggleOff, ZIndex = 19 }, c)
@@ -1643,7 +1744,7 @@ do
 
             local card = mk("Frame", {
                 Size = UDim2.fromOffset(285, 0), AutomaticSize = Enum.AutomaticSize.Y,
-                BackgroundColor3 = U.G.bgMainBot, BackgroundTransparency = 0.08, ZIndex = 86,
+                BackgroundColor3 = U.G.cardBg, BackgroundTransparency = 0.08, ZIndex = 86,
             }, U.toastHolder)
             rnd(card, 11); stk(card, 1.2, U.G.accent, 0.35)
             mk("UIPadding", { PaddingTop = UDim.new(0, 9), PaddingBottom = UDim.new(0, 9), PaddingLeft = UDim.new(0, 12), PaddingRight = UDim.new(0, 12) }, card)
@@ -1726,8 +1827,8 @@ do
             setTab:CreateSection("Glassmorphism preferences")
             setTab:CreateSlider({ Name = "Window transparency", Range = { 0, 50 }, Increment = 5, CurrentValue = 0, Suffix = "%", Flag = "RayTransparency", Callback = function(v)
                 prefs.transparency = math.clamp(v / 100, 0, 0.5)
-                U.main.BackgroundTransparency = math.clamp(0.12 + prefs.transparency, 0, 0.65)
-                U.sidebar.BackgroundTransparency = math.clamp(0.28 + prefs.transparency, 0, 0.72)
+                U.main.BackgroundTransparency = math.clamp(0.14 + prefs.transparency, 0, 0.65)
+                U.sidebar.BackgroundTransparency = math.clamp(0.22 + prefs.transparency, 0, 0.70)
             end })
             setTab:CreateToggle({ Name = "Reduce animations", CurrentValue = false, Flag = "RayReducedMotion", Callback = function(v) prefs.reduced = v end })
             setTab:CreateToggle({ Name = "Privacy Mode", CurrentValue = false, Callback = function(v) prefs.privacy = v end })
@@ -1763,19 +1864,20 @@ do
                     stat(UI.RayfieldBucks, gain)
                     U.floatLbl.Text = "Bucks: " .. tostring(gain) .. "  •  Open"
 
-                    -- Live Pet Level on Dashboard card (updated by renderStatus)
                     stat(U.petLevelVal, UI.currentPetStage or "—")
 
-                    if not prefs.privacy then
-                        U.statusText.Text = "Status: " .. tostring(S.status or "Idle")
-                    else
-                        U.statusText.Text = "Status: Privacy Mode"
-                    end
+                    local stMsg = prefs.privacy and "Privacy Mode" or tostring(S.status or "Idle")
+                    U.statusText.Text = '<font color="#AEB5D4">Status: </font><font color="#F4F6FF">' .. escRich(stMsg) .. "</font>"
+
                     local running = (C.PetFarm or C.BabyFarm) and not UI.paused
                     U.startBtn.Text = running and "Stop Autofarm" or "Start Autofarm"
-                    tween(U.startBtn, 0.16, { BackgroundColor3 = running and U.G.secondary or U.G.accent })
-                    tween(U.statusDot, 0.16, { BackgroundColor3 = running and U.G.accent or U.G.secondary })
-                    tween(U.floatDot, 0.16, { BackgroundColor3 = running and U.G.accent or U.G.secondary })
+                    local btnCol = running and U.G.secondary or U.G.accent
+                    tween(U.startBtn, 0.16, { BackgroundColor3 = btnCol })
+                    tween(U.startGlow, 0.16, { BackgroundColor3 = btnCol })
+                    local dotCol = running and U.G.statusGreen or U.G.secondary
+                    tween(U.statusDot, 0.16, { BackgroundColor3 = dotCol })
+                    tween(U.statusGlow, 0.16, { BackgroundColor3 = dotCol })
+                    tween(U.floatDot, 0.16, { BackgroundColor3 = dotCol })
                 end)
             end
         end))
