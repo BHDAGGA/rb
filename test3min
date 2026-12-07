@@ -627,6 +627,7 @@ do
         chevron = "iVBORw0KGgoAAAANSUhEUgAAAEAAAABACAYAAACqaXHeAAABaklEQVR42u2YS07DMBRF86EjKrWwOHaA2AQLgTBrN8GMcRmiboFNQMth4ognk19BdhrnHqmKM3rvHtuK6ywTQgghhBBCCCGEEEKIEwByIJ9L3V9NnMMEjFW4cM8lUMSakbqOq7m0vYwRfg28AVv3XoaU4IKXbrx1tddRJdQBgRWw44cqpAQvfGXq7oBVlO1glt81sHcNfLpfMAkt4W3dvesp7DY0e+8S2JhGCCWhI7x9blxPRZRVYMZVSAkDw1fRvwinNPZXCTFqxJZQJBP+H0u0SCZ8T8MfXsPPwFWfhMmF72n84DX+2iVhsuFbAjwYCV9mRTRKmHz4liB3noTGlZBMeE9EHeh2gIRFUuGNhMUACfUZ/imp8EbCRY+EF+AxyfADJBzNP7pjkuEHSjgkHb5Hgv+ZTDN8hwRiXaico4Qbd5HxDtzbc0GWOuacUJqLzfSDN0nwx3OTkM9u5oUQQgghhBBCCCHEyHwDExE8qtn3rLwAAAAASUVORK5CYII=",
         close = "iVBORw0KGgoAAAANSUhEUgAAAEAAAABACAYAAACqaXHeAAABRklEQVR42u2ayw6CMBBFofir7vFX2OlGv1Mk180YxyYGxQK2nJMQJiyYuRda+qCqAAAAAAAAYBqSgqRQar7RYlxcS6pnzPVy/9VNkLSzcyvp7J5OPZP4YPFZUutrWO3JS9rrydGuNSlNMPGNxUeXb7/Km/Bog5IOVshN0tXiU0oTIvEny3G1nLIalu0TLGEj6eIKkqQ+pQlvxPdRzovlWdQA3x7jwpKYMCI+zhHm7HwXN+HvxU8s9CMT5rhnNiZkJz5l4dmKTyEge/G/CClG/EQTdm44nb/4KSYUJ/5LEzo7yhL/oQmDm9QMxYkfMWFwk6hbdK0c8W9M6Jx4RXG3tPhQAU2ATpDPIAMhhsJMhpgOsyDCkhiLoiyL/4H4LExga2zrm6MPE+y8ve1xV9h2f5CI3wRX5HZ+kYn7hFLzAQAAAAAAFMcdHbzpL+B4ewYAAAAASUVORK5CYII=",
         minimize = "iVBORw0KGgoAAAANSUhEUgAAAEAAAABACAYAAACqaXHeAAAAvklEQVR42u3VwQkCQQxA0R91b8KiHdiHNdicnViDfdiEF5HdeHFBFAQdmBH87z6TTBImIEmSJEmSJEmSJP2FKDmcmfETj4hIW9loApZAB2TpXd+Ev8e8RsS5agEycxYRY2YegC0wArPKBZhiHiNiN+X06SWLwiR6YNV4ivuSw6UFuABXYADmlR8+xby0LMD6/gd0DTrfPeRQvQDT2tkDm8Z/wOkpJ9Vcg/MG6+8ljYgYbKUkSZIkSZIkSZL01g0Y+yn13SfxMQAAAABJRU5ErkJggg==",
+        glow = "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",
     }
 
         local env = (type(getgenv) == "function" and getgenv()) or {}
@@ -671,7 +672,7 @@ do
         if type(gca) == "function" and type(wf) == "function" then
             for k, b64 in pairs(ICON_B64) do
                 pcall(function()
-                    local path = "notewise_v9_" .. k .. ".png"
+                    local path = "notewise_v10_" .. k .. ".png"
                     wf(path, b64dec(b64))
                     local ok, asset = pcall(gca, path)
                     if ok and type(asset) == "string" and asset ~= "" then
@@ -691,8 +692,8 @@ do
 
         -- Modern Typography
         U.fontState = { name = "Builder Sans", scale = 1.0, weight = "Medium", fonts = {}, order = {} }
-        U.titleWeight = { Regular = "SemiBold", Medium = "Bold", Bold = "Bold", ["Extra bold"] = "ExtraBold" }
-        U.bodyWeight  = { Regular = "Regular",  Medium = "Medium", Bold = "SemiBold", ["Extra bold"] = "Bold" }
+        U.titleWeight = { Regular = "Medium", Medium = "SemiBold", Bold = "Bold", ["Extra bold"] = "ExtraBold" }
+        U.bodyWeight  = { Regular = "Regular", Medium = "Regular", Bold = "Medium", ["Extra bold"] = "SemiBold" }
         do
             local fontDefs = {
                 { "Builder Sans", "rbxasset://fonts/families/BuilderSans.json", Enum.Font.BuilderSans, true },
@@ -841,23 +842,33 @@ do
             if isImg then tween(ico, dur or 0.18, { ImageColor3 = col })
             else tween(ico, dur or 0.18, { TextColor3 = col }) end
         end
+        local function makeGlow(parent, col, tr, sz, pos, anchor, z)
+            local asset = U.icons.glow
+            if not asset then return nil end
+            return mk("ImageLabel", {
+                Image = asset, ImageColor3 = col, ImageTransparency = tr or 0.72,
+                Size = sz or UDim2.fromScale(1.4, 1.4), Position = pos or UDim2.fromScale(0.5, 0.5),
+                AnchorPoint = anchor or Vector2.new(0.5, 0.5), BackgroundTransparency = 1,
+                ScaleType = Enum.ScaleType.Stretch, ZIndex = z or 12, Active = false,
+            }, parent)
+        end
 
         local function nwColors()
             local acc = prefs.accent or Color3.fromHex("F5B041")
             return {
-                bgMain     = Color3.fromHex("0F131D"),
-                bgMainBot  = Color3.fromHex("161C2A"),
-                sidebarTop = Color3.fromHex("262733"),
-                sidebarBot = Color3.fromHex("171B26"),
-                card       = Color3.fromHex("1A202E"),
-                cardHover  = Color3.fromHex("222A3C"),
-                inputBg    = Color3.fromHex("151A26"),
-                divider    = Color3.fromHex("2E364A"),
-                text       = Color3.fromHex("F4F6FB"),
-                sub        = Color3.fromHex("8F9BB3"),
+                bgMain     = Color3.fromHex("0D111A"),
+                bgMainBot  = Color3.fromHex("141A28"),
+                sidebarTop = Color3.fromHex("2D2930"),
+                sidebarBot = Color3.fromHex("191E2A"),
+                card       = Color3.fromHex("1D2434"),
+                cardHover  = Color3.fromHex("273045"),
+                inputBg    = Color3.fromHex("161B28"),
+                divider    = Color3.fromHex("30394E"),
+                text       = Color3.fromHex("F5F7FC"),
+                sub        = Color3.fromHex("9AA6BE"),
                 accent     = acc,
                 greenOn    = Color3.fromHex("34D399"),
-                toggleOff  = Color3.fromHex("2C3446"),
+                toggleOff  = Color3.fromHex("2D364A"),
                 stroke     = Color3.new(1, 1, 1),
             }
         end
@@ -891,15 +902,19 @@ do
         }, U.perf)
         rnd(U.perfExit, 10); addInteractive(U.perfExit, U.perfExit, 1.04, 0.95)
 
-        -- Main Window Container
+        -- Main Window Container (Frosted Dark Glass)
         U.main = mk("Frame", {
             Name = "MainWindow", Size = UDim2.fromOffset(U.baseW, U.baseH),
             Position = UDim2.fromScale(0.5, 0.5), AnchorPoint = Vector2.new(0.5, 0.5),
-            BackgroundColor3 = U.NW.bgMain, ZIndex = 10,
+            BackgroundColor3 = U.NW.bgMain, BackgroundTransparency = 0.10, ClipsDescendants = true, ZIndex = 10,
         }, sg)
-        rnd(U.main, 18)
+        rnd(U.main, 20)
         grad(U.main, U.NW.bgMain, U.NW.bgMainBot, 135)
-        stk(U.main, 1.2, U.NW.stroke, 0.82)
+        stk(U.main, 1.3, U.NW.stroke, 0.76)
+        -- Soft ambient glass glows inside the window (matching reference)
+        makeGlow(U.main, Color3.fromHex("F59E0B"), 0.86, UDim2.fromOffset(340, 260), UDim2.new(0.14, 0, 0.10, 0), Vector2.new(0.5, 0.5), 11)
+        makeGlow(U.main, Color3.fromHex("3B82F6"), 0.89, UDim2.fromOffset(360, 260), UDim2.new(0.62, 0, 0.28, 0), Vector2.new(0.5, 0.5), 11)
+        makeGlow(U.main, Color3.fromHex("FBBF24"), 0.90, UDim2.fromOffset(320, 240), UDim2.new(0.86, 0, 0.78, 0), Vector2.new(0.5, 0.5), 11)
 
         U.uiScale = mk("UIScale", { Scale = 0.01 }, U.main)
         local function targetScale()
@@ -972,15 +987,11 @@ do
         do
             U.sidebar = mk("Frame", {
                 Name = "Sidebar", Size = UDim2.new(0, 200, 1, 0), Position = UDim2.fromOffset(0, 0),
-                BackgroundColor3 = U.NW.sidebarTop, ZIndex = 15,
+                BackgroundColor3 = U.NW.sidebarTop, BackgroundTransparency = 0.22, ClipsDescendants = true, ZIndex = 15,
             }, U.main)
-            rnd(U.sidebar, 18)
-            grad(U.sidebar, Color3.fromHex("2E2B35"), Color3.fromHex("171B26"), 160)
-            U.sbRightFill = mk("Frame", {
-                Size = UDim2.new(0, 18, 1, 0), Position = UDim2.new(1, -18, 0, 0),
-                BackgroundColor3 = U.NW.sidebarTop, ZIndex = 15,
-            }, U.sidebar)
-            grad(U.sbRightFill, Color3.fromHex("2E2B35"), Color3.fromHex("171B26"), 160)
+            grad(U.sidebar, Color3.fromHex("3A3336"), Color3.fromHex("191E2B"), 165)
+            makeGlow(U.sidebar, Color3.fromHex("F5B041"), 0.80, UDim2.fromOffset(220, 180), UDim2.new(0.5, 0, 0.08, 0), Vector2.new(0.5, 0.5), 15)
+            U.sbRightFill = U.sidebar
 
             mk("Frame", {
                 Size = UDim2.new(0, 1, 1, 0), Position = UDim2.new(0, 200, 0, 0),
@@ -1381,7 +1392,7 @@ do
                 local nm = displayName(o.Name)
                 local card = mk("TextButton", {
                     Text = "", AutoButtonColor = false, Size = UDim2.new(1, 0, 0, 42),
-                    BackgroundColor3 = U.NW.card, LayoutOrder = nextOrd(), ZIndex = 18,
+                    BackgroundColor3 = U.NW.card, BackgroundTransparency = 0.22, LayoutOrder = nextOrd(), ZIndex = 18,
                 }, page)
                 rnd(card, 11); local st = stk(card, 1, U.NW.stroke, 0.88)
                 mk("TextLabel", {
@@ -1422,7 +1433,7 @@ do
                 local lt, lc = displayName(tostring(o.Title or "")), tostring(o.Content or "")
                 local card = mk("Frame", {
                     Size = UDim2.new(1, 0, 0, 0), AutomaticSize = Enum.AutomaticSize.Y,
-                    BackgroundColor3 = U.NW.card, LayoutOrder = nextOrd(), ZIndex = 18,
+                    BackgroundColor3 = U.NW.card, BackgroundTransparency = 0.22, LayoutOrder = nextOrd(), ZIndex = 18,
                 }, page)
                 rnd(card, 11); stk(card, 1, U.NW.stroke, 0.89)
                 mk("UIPadding", { PaddingTop = UDim.new(0, 10), PaddingBottom = UDim.new(0, 10), PaddingLeft = UDim.new(0, 14), PaddingRight = UDim.new(0, 14) }, card)
@@ -1453,7 +1464,7 @@ do
                 local state = o.CurrentValue == true
                 local card = mk("Frame", {
                     Size = UDim2.new(1, 0, 0, desc and 56 or 44),
-                    BackgroundColor3 = U.NW.card, LayoutOrder = nextOrd(), ZIndex = 18,
+                    BackgroundColor3 = U.NW.card, BackgroundTransparency = 0.22, LayoutOrder = nextOrd(), ZIndex = 18,
                 }, page)
                 rnd(card, 11); local st = stk(card, 1, U.NW.stroke, 0.88)
                 mk("TextLabel", {
@@ -1513,7 +1524,7 @@ do
                 local val = tostring(o.CurrentValue or "")
                 local card = mk("Frame", {
                     Size = UDim2.new(1, 0, 0, 44),
-                    BackgroundColor3 = U.NW.card, LayoutOrder = nextOrd(), ZIndex = 18,
+                    BackgroundColor3 = U.NW.card, BackgroundTransparency = 0.22, LayoutOrder = nextOrd(), ZIndex = 18,
                 }, page)
                 rnd(card, 11); stk(card, 1, U.NW.stroke, 0.88)
                 mk("TextLabel", {
@@ -1560,7 +1571,7 @@ do
                 local val = clampSnap(tonumber(o.CurrentValue) or minV)
                 local card = mk("Frame", {
                     Size = UDim2.new(1, 0, 0, 60),
-                    BackgroundColor3 = U.NW.card, LayoutOrder = nextOrd(), ZIndex = 18,
+                    BackgroundColor3 = U.NW.card, BackgroundTransparency = 0.22, LayoutOrder = nextOrd(), ZIndex = 18,
                 }, page)
                 rnd(card, 11); stk(card, 1, U.NW.stroke, 0.88)
                 mk("TextLabel", {
@@ -1657,7 +1668,7 @@ do
 
                 local wrap = mk("Frame", {
                     Size = UDim2.new(1, 0, 0, 44), ClipsDescendants = true,
-                    BackgroundColor3 = U.NW.card, LayoutOrder = nextOrd(), ZIndex = 18,
+                    BackgroundColor3 = U.NW.card, BackgroundTransparency = 0.22, LayoutOrder = nextOrd(), ZIndex = 18,
                 }, page)
                 rnd(wrap, 11); stk(wrap, 1, U.NW.stroke, 0.88)
                 local headBtn = mk("TextButton", {
@@ -1817,7 +1828,7 @@ do
         do
             local dashboard = Window:CreateTab("Dashboard")
             local topRow = mk("Frame", { Size = UDim2.new(1, 0, 0, 40), BackgroundTransparency = 1, LayoutOrder = 1, ZIndex = 18 }, dashboard.page)
-            local statusPill = mk("Frame", { Size = UDim2.new(1, -122, 1, 0), BackgroundColor3 = U.NW.inputBg, ZIndex = 19 }, topRow)
+            local statusPill = mk("Frame", { Size = UDim2.new(1, -122, 1, 0), BackgroundColor3 = U.NW.inputBg, BackgroundTransparency = 0.28, ZIndex = 19 }, topRow)
             rnd(statusPill, 11); stk(statusPill, 1, U.NW.stroke, 0.88)
             U.statusDot = mk("Frame", { Size = UDim2.fromOffset(8, 8), Position = UDim2.new(0, 14, 0.5, 0), AnchorPoint = Vector2.new(0, 0.5), BackgroundColor3 = U.NW.greenOn, ZIndex = 20 }, statusPill)
             rnd(U.statusDot, 4)
@@ -1829,7 +1840,7 @@ do
 
             local quickPauseBtn = mk("TextButton", {
                 Text = "", Size = UDim2.fromOffset(112, 40), Position = UDim2.new(1, 0, 0, 0), AnchorPoint = Vector2.new(1, 0),
-                BackgroundColor3 = U.NW.card, AutoButtonColor = false, ZIndex = 19,
+                BackgroundColor3 = U.NW.card, BackgroundTransparency = 0.22, AutoButtonColor = false, ZIndex = 19,
             }, topRow)
             rnd(quickPauseBtn, 11); local pauseStroke = stk(quickPauseBtn, 1, U.NW.stroke, 0.85)
             U.pauseIco, U.pauseIcoIsImg = makeIcon(quickPauseBtn, "pause", 14, UDim2.new(0, 16, 0.5, 0), Vector2.new(0, 0.5), U.NW.accent, 20, "||")
@@ -1854,8 +1865,10 @@ do
             local function addPinnedCard(order, cfg)
                 local card = mk("TextButton", { Text = "", AutoButtonColor = false, BackgroundColor3 = Color3.new(1, 1, 1), LayoutOrder = order, ZIndex = 19 }, pinnedGrid)
                 rnd(card, 14); grad(card, cfg.c1, cfg.c2, 135)
-                local cst = stk(card, 1.2, Color3.new(1, 1, 1), 0.70)
-                addInteractive(card, card, 1.03, 0.96, cst)
+                local cst = stk(card, 1.2, Color3.new(1, 1, 1), 0.58)
+                -- Soft colored bloom underneath the card
+                makeGlow(card, cfg.c2, 0.62, UDim2.new(1.25, 0, 1.35, 0), UDim2.fromScale(0.5, 0.58), Vector2.new(0.5, 0.5), 18)
+                addInteractive(card, card, 1.035, 0.96, cst)
                 makeIcon(card, cfg.icon, 20, UDim2.new(1, -14, 0, 14), Vector2.new(1, 0), Color3.fromHex("151922"), 20, cfg.fb)
                 mk("TextLabel", {
                     Text = cfg.title, FontFace = getFont(true), _title = true, TextSize = 15, TextColor3 = Color3.fromHex("151922"),
@@ -1907,8 +1920,9 @@ do
             mk("UIGridLayout", { CellSize = UDim2.new(0.333, -7, 0, 82), CellPadding = UDim2.fromOffset(10, 10), SortOrder = Enum.SortOrder.LayoutOrder }, folderGrid)
 
             local function addFolderCard(order, iconKey, fb, accentCol, title, sub, cb)
-                local card = mk("TextButton", { Text = "", AutoButtonColor = false, BackgroundColor3 = U.NW.card, LayoutOrder = order, ZIndex = 19 }, folderGrid)
-                rnd(card, 12); local st = stk(card, 1, U.NW.stroke, 0.86)
+                local card = mk("TextButton", { Text = "", AutoButtonColor = false, BackgroundColor3 = U.NW.card, BackgroundTransparency = 0.24, ClipsDescendants = true, LayoutOrder = order, ZIndex = 19 }, folderGrid)
+                rnd(card, 13); local st = stk(card, 1, U.NW.stroke, 0.80)
+                makeGlow(card, accentCol, 0.76, UDim2.fromOffset(140, 100), UDim2.new(0.82, 0, 0.88, 0), Vector2.new(0.5, 0.5), 19)
                 addInteractive(card, card, 1.025, 0.97, st)
                 local badge = mk("Frame", { Size = UDim2.fromOffset(26, 26), Position = UDim2.fromOffset(12, 12), BackgroundColor3 = accentCol, BackgroundTransparency = 0.84, ZIndex = 20 }, card)
                 rnd(badge, 8)
@@ -1938,7 +1952,7 @@ do
             mk("UIGridLayout", { CellSize = UDim2.new(0.333, -7, 0, 58), CellPadding = UDim2.fromOffset(10, 8), SortOrder = Enum.SortOrder.LayoutOrder }, statGrid)
 
             local function makeStat(title, prefix, suffix)
-                local c = mk("Frame", { BackgroundColor3 = U.NW.card, ZIndex = 19 }, statGrid)
+                local c = mk("Frame", { BackgroundColor3 = U.NW.card, BackgroundTransparency = 0.24, ZIndex = 19 }, statGrid)
                 rnd(c, 11); stk(c, 1, U.NW.stroke, 0.88)
                 mk("TextLabel", {
                     Text = title, FontFace = getFont(false), TextSize = 11, TextColor3 = U.NW.sub,
@@ -2187,9 +2201,8 @@ do
             U.settingsTab:CreateSection("Personalize your interface")
             U.settingsTab:CreateSlider({ Name = "Window transparency", Range = { 0, 50 }, Increment = 5, CurrentValue = 0, Suffix = "%", Flag = "RayTransparency", Callback = function(v)
                 prefs.transparency = math.clamp(v / 100, 0, 0.5)
-                U.main.BackgroundTransparency = prefs.transparency
-                U.sidebar.BackgroundTransparency = prefs.transparency
-                U.sbRightFill.BackgroundTransparency = prefs.transparency
+                U.main.BackgroundTransparency = math.clamp(0.10 + prefs.transparency, 0, 0.65)
+                U.sidebar.BackgroundTransparency = math.clamp(0.22 + prefs.transparency, 0, 0.72)
             end })
             U.settingsTab:CreateToggle({ Name = "Reduce animations", CurrentValue = false, Flag = "RayReducedMotion", Callback = function(v) prefs.reduced = v end })
             prefs.sound = mk("Sound", { Name = "PawifyNotification", SoundId = "rbxasset://sounds/electronicpingshort.wav", Volume = 0.25 }, sg)
