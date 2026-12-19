@@ -1114,12 +1114,13 @@ do
     local resizeGrip = mk("TextButton", {
         Name = "ResizeGrip", Text = "◢", FontFace = getFont(true), TextSize = 17,
         TextColor3 = NW.accent, BackgroundColor3 = NW.card,
-        BackgroundTransparency = 0.12, AutoButtonColor = false,
-        Size = UDim2.fromOffset(28, 28), Position = UDim2.new(1, -8, 1, -8),
-        AnchorPoint = Vector2.new(1, 1), ZIndex = 70,
+        BackgroundTransparency = 0.12, AutoButtonColor = false, Active = true,
+        Size = UDim2.fromOffset(34, 34), Position = UDim2.new(1, -6, 1, -6),
+        AnchorPoint = Vector2.new(1, 1), ZIndex = 200,
     }, main)
     rnd(resizeGrip, 9)
     stk(resizeGrip, 1, NW.accent, 0.45)
+    resizeGrip.ZIndex = 200
     do
         local resizing, startPoint, startScale = false, Vector2.zero, manualScale
         track(resizeGrip.InputBegan:Connect(function(inp)
