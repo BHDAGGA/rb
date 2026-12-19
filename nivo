@@ -775,11 +775,20 @@ do
     local mainStroke = stk(main, 2, Color3.fromHex("FFFFFF"), 0.12)
 
     local uiScale = mk("UIScale", { Scale = 0.01 }, main)
+    -- User-controlled window scale. UIScale keeps every child (text, buttons,
+    -- spacing and icons) proportional while the outer frame follows its size.
+    local manualScale = 1
     local function targetScale()
         local cam = Workspace.CurrentCamera
-        if not cam then return 1 end
+        if not cam then return manualScale * prefs.sizeFactor end
         local vp = cam.ViewportSize
-        return math.max(0.05, math.min(1.15, (vp.X - 28) / baseW, (vp.Y - 42) / baseH) * prefs.sizeFactor)
+        local fit = math.min(1.15, (vp.X - 28) / baseW, (vp.Y - 42) / baseH)
+        return math.max(0.05, math.min(fit, manualScale) * prefs.sizeFactor)
+    end
+    local function applyWindowScale(value)
+        -- UIScale is attached to the main window, so the frame and every
+        -- descendant are resized together without changing their layout units.
+        uiScale.Scale = value
     end
     local function keepOnScreen(obj, pos)
         local vp = sg.AbsoluteSize
@@ -797,18 +806,18 @@ do
         local t = targetScale()
         if popIn then
             animatingWin = true
-            uiScale.Scale = t * 0.92
+            applyWindowScale(t * 0.92)
             tween(uiScale, 0.28, { Scale = t }, Enum.EasingStyle.Quint, Enum.EasingDirection.Out)
             task.delay(0.3, function() animatingWin = false end)
         else
-            uiScale.Scale = t
+            applyWindowScale(t)
         end
     end
     fitViewport(true)
     track(RunService.Heartbeat:Connect(function()
         if unloaded or animatingWin or hidden then return end
         local t = targetScale()
-        if math.abs(uiScale.Scale - t) > 0.015 then uiScale.Scale = t end
+        if math.abs(uiScale.Scale - t) > 0.015 then applyWindowScale(t) end
     end))
 
     -- Nivo artwork. Each layer uses center x/y, width, height, radius and rotation in a 32-unit square.
@@ -1099,6 +1108,43 @@ do
         end))
     end
     makeDraggable(floatBtn, floatBtn, function() Window:SetVisible(true) end)
+
+    -- Bottom-right resize grip. Dragging it changes the whole interface scale,
+    -- not just the background panel.
+    local resizeGrip = mk("TextButton", {
+        Name = "ResizeGrip", Text = "◢", FontFace = getFont(true), TextSize = 17,
+        TextColor3 = NW.accent, BackgroundColor3 = NW.card,
+        BackgroundTransparency = 0.12, AutoButtonColor = false,
+        Size = UDim2.fromOffset(28, 28), Position = UDim2.new(1, -8, 1, -8),
+        AnchorPoint = Vector2.new(1, 1), ZIndex = 70,
+    }, main)
+    rnd(resizeGrip, 9)
+    stk(resizeGrip, 1, NW.accent, 0.45)
+    do
+        local resizing, startPoint, startScale = false, Vector2.zero, manualScale
+        track(resizeGrip.InputBegan:Connect(function(inp)
+            if inp.UserInputType == Enum.UserInputType.MouseButton1 or inp.UserInputType == Enum.UserInputType.Touch then
+                resizing = true
+                startPoint = inp.Position
+                startScale = manualScale
+            end
+        end))
+        track(UserInputService.InputChanged:Connect(function(inp)
+            if not resizing then return end
+            if inp.UserInputType == Enum.UserInputType.MouseMovement or inp.UserInputType == Enum.UserInputType.Touch then
+                local delta = inp.Position - startPoint
+                manualScale = math.clamp(startScale + math.max(delta.X / baseW, delta.Y / baseH), 0.55, 1.15)
+                local t = targetScale()
+                applyWindowScale(t)
+                main.Position = keepOnScreen(main, main.Position)
+            end
+        end))
+        track(UserInputService.InputEnded:Connect(function(inp)
+            if inp.UserInputType == Enum.UserInputType.MouseButton1 or inp.UserInputType == Enum.UserInputType.Touch then
+                resizing = false
+            end
+        end))
+    end
 
     track(sg:GetPropertyChangedSignal("AbsoluteSize"):Connect(function()
         main.Position = UDim2.fromScale(0.5,0.5)
